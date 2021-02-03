@@ -9,7 +9,6 @@
 #include "impressionistUI.h"
 #include "pointbrush.h"
 
-extern float frand();
 
 PointBrush::PointBrush( ImpressionistDoc* pDoc, char* name ) :
 	ImpBrush(pDoc,name)

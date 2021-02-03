@@ -21,6 +21,7 @@ enum
 	NUM_BRUSH_TYPE // Make sure this stays at the end!
 };
 
+const GLdouble PI = 3.14126535897931626;
 
 class ImpressionistDoc; // Pre-declaring class
 
