@@ -28,6 +28,7 @@ public:
 	int		getSize();						// get the UI size
 	int		getLineWidth();					// get the brush line width
 	int		getLineAngle();					// get the brush line angle
+	double	getAlpha();
 	void	setSize(int size);				// set the UI size
 	char*	getImageName();					// get the current image name
 	

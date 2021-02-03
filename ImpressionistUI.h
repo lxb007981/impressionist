@@ -40,6 +40,7 @@ public:
 	Fl_Slider*			m_BrushSizeSlider;
 	Fl_Slider*			m_LineWidthSlider;
 	Fl_Slider*			m_LineAngleSlider;
+	Fl_Slider*			m_AlphaSlider;
 	Fl_Button*          m_ClearCanvasButton;
 
 	// Member functions
@@ -54,9 +55,11 @@ public:
 	int					getSize();
 	int					getLineWidth();
 	int					getLineAngle();
+	double				getAlpha();
 	void				setSize(int size);
 	void				setLineWidth(int lineWidth);
 	void				setLineAngle(int lineAngle);
+	void				setAlpha(double alpha);
 
 private:
 	ImpressionistDoc*	m_pDoc;		// pointer to document to communicate with the document
@@ -65,7 +68,7 @@ private:
 	int		m_nSize;
 	int		m_nLineWidth;
 	int		m_nLineAngle;
-
+	double	m_nAlpha;
 	// Static class members
 	static Fl_Menu_Item		menuitems[];
 	static Fl_Menu_Item		brushTypeMenu[NUM_BRUSH_TYPE+1];
@@ -85,7 +88,7 @@ private:
 	static void	cb_sizeSlides(Fl_Widget* o, void* v);
 	static void cb_lineWidthSlides(Fl_Widget* o, void* v);
 	static void cb_lineAngleSlides(Fl_Widget* o, void* v);
-
+	static void cb_alphaSlides(Fl_Widget* o, void* v);
 };
 
 #endif
