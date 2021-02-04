@@ -31,7 +31,8 @@ ImpressionistDoc::ImpressionistDoc()
 
 	m_nWidth		= -1;
 	m_ucBitmap		= NULL;
-	m_ucPainting	= NULL;
+	m_ucPainting = NULL;
+	m_ucPaintingPrev = NULL;
 
 
 	// create one instance of each brush
@@ -146,8 +147,10 @@ int ImpressionistDoc::loadImage(char *iname)
 	m_ucBitmap		= data;
 
 	// allocate space for draw view
-	m_ucPainting	= new unsigned char [width*height*3];
-	memset(m_ucPainting, 0, width*height*3);
+	m_ucPainting = new unsigned char[width * height * 3];
+	m_ucPaintingPrev = new unsigned char[width * height * 3];
+	memset(m_ucPainting, 0, width * height * 3);
+	memset(m_ucPaintingPrev, 0, width * height * 3);
 
 	m_pUI->m_mainWindow->resize(m_pUI->m_mainWindow->x(), 
 								m_pUI->m_mainWindow->y(), 
@@ -203,7 +206,16 @@ int ImpressionistDoc::clearCanvas()
 	
 	return 0;
 }
-
+void ImpressionistDoc::updatePrev() {
+	memcpy(m_ucPaintingPrev, m_ucPainting, m_nPaintWidth * m_nPaintHeight * 3);
+}
+int ImpressionistDoc::undo() {
+	unsigned char* m_tmp = m_ucPainting;
+	m_ucPainting = m_ucPaintingPrev;
+	m_ucPaintingPrev = m_tmp;
+	m_pUI->m_paintView->refresh();
+	return 0;
+}
 //------------------------------------------------------------------
 // Get the color of the pixel in the original image at coord x and y
 //------------------------------------------------------------------

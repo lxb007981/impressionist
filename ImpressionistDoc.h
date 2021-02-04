@@ -24,6 +24,8 @@ public:
 
 
 	int     clearCanvas();                  // called by the UI to clear the drawing canvas
+	void	updatePrev();
+	int		undo();
 	void	setBrushType(int type);			// called by the UI to set the brushType
 	void	setStrokeDirectionType(int type);			// called by the UI to set the brushType
 	int		getSize();						// get the UI size
@@ -45,6 +47,7 @@ public:
 	// Bitmaps for original image and painting.
 	unsigned char*	m_ucBitmap;
 	unsigned char*	m_ucPainting;
+	unsigned char*	m_ucPaintingPrev;
 
 
 	// The current active brush.

@@ -230,7 +230,11 @@ void ImpressionistUI::cb_exit(Fl_Menu_* o, void* v)
 
 }
 
-
+void ImpressionistUI::cb_undo(Fl_Menu_* o, void* v)
+{
+	ImpressionistDoc* pDoc = whoami(o)->getDocument();
+	pDoc->undo();
+}
 
 //-----------------------------------------------------------
 // Brings up an about dialog box
@@ -426,6 +430,9 @@ Fl_Menu_Item ImpressionistUI::menuitems[] = {
 
 	{ "&Help",		0, 0, 0, FL_SUBMENU },
 		{ "&About",	FL_ALT + 'a', (Fl_Callback *)ImpressionistUI::cb_about },
+		{ 0 },
+	{ "&Utils",		0, 0, 0, FL_SUBMENU },
+		{ "&Undo",	FL_ALT + 'u', (Fl_Callback*)ImpressionistUI::cb_undo },
 		{ 0 },
 
 	{ 0 }
