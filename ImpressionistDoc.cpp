@@ -20,6 +20,7 @@
 #include "ScatteredLineBrush.h"
 #include "LineBrush.h"
 #include "BlurBrush.h"
+#include "SharpenBrush.h"
 
 #define DESTROY(p)	{  if ((p)!=NULL) {delete [] p; p=NULL; } }
 
@@ -52,7 +53,8 @@ ImpressionistDoc::ImpressionistDoc()
 		= new ScatteredCircleBrush( this, "Scattered Circles" );
 	ImpBrush::c_pBrushes[BRUSH_BLUR]
 		= new BlurBrush(this, "Blur");
-
+	ImpBrush::c_pBrushes[BRUSH_SHARPEN]
+		= new SharpenBrush(this, "Sharpen");
 
 	// make one of the brushes current
 	m_pCurrentBrush	= ImpBrush::c_pBrushes[0];
