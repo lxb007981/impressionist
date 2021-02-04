@@ -8,6 +8,7 @@
 #define SCATTEREDLINEBRUSH_H
 
 #include "ImpBrush.h"
+#include "ConvolutionUtils.h"
 
 class ScatteredLineBrush : public ImpBrush
 {
@@ -18,6 +19,9 @@ public:
 	void BrushMove(const Point source, const Point target);
 	void BrushEnd(const Point source, const Point target);
 	char* BrushName(void);
+private:
+	Point lastCursor;
+	double computeGradAngle(const Point source);
 };
 
 #endif

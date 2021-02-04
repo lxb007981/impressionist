@@ -8,6 +8,7 @@
 #include "impressionistUI.h"
 #include "ImpBrush.h"
 
+
 // Static class member initializations
 int			ImpBrush::c_nBrushCount	= 0;
 ImpBrush**	ImpBrush::c_pBrushes	= NULL;
@@ -15,8 +16,10 @@ ImpBrush**	ImpBrush::c_pBrushes	= NULL;
 ImpBrush::ImpBrush(ImpressionistDoc*	pDoc, 
 				   char*				name) :
 					m_pDoc(pDoc), 
-					m_pBrushName(name)
+					m_pBrushName(name),
+					m_strokeDirectionType(STROKE_SLIDER_RIGHT_MOUSE)
 {
+	rightStart = Point(0, 0);
 }
 
 //---------------------------------------------------
@@ -33,6 +36,31 @@ ImpressionistDoc* ImpBrush::GetDocument(void)
 char* ImpBrush::BrushName(void)
 {
 	return m_pBrushName;
+}
+
+void ImpBrush::RightMouseBegin(const Point source, const Point target)
+{
+	rightStart = target;
+}
+void ImpBrush::RightMouseMove(const Point source, const Point target)
+{
+	glBegin(GL_LINES);
+	glColor3ub(255, 0, 0);
+	glVertex2d(rightStart.x, rightStart.y);
+	glVertex2d(target.x, target.y);
+	glEnd();
+}
+void ImpBrush::RightMouseEnd(const Point source, const Point target)
+{
+	ImpressionistDoc* pDoc = GetDocument();
+	ImpressionistUI* dlg = pDoc->m_pUI; 
+	if (m_pDoc->m_pCurrentBrush == ImpBrush::c_pBrushes[BRUSH_LINES] ||
+		m_pDoc->m_pCurrentBrush == ImpBrush::c_pBrushes[BRUSH_SCATTERED_LINES])
+	{
+		double rad = (atan2(target.y - rightStart.y, target.x - rightStart.x));
+		int angle = (rad > 0 ? rad : (2 * PI + rad)) * 360 / (2 * PI);
+		dlg->setLineAngle(angle);
+	}
 }
 
 //----------------------------------------------------
@@ -53,4 +81,9 @@ void ImpBrush::SetColor (const Point source)
 	memcpy(color+3, &alpha, 1);
 	glColor4ubv( color );
 
+}
+
+void ImpBrush::SetStrokeDirection(int type)
+{
+	m_strokeDirectionType = type;
 }

@@ -8,16 +8,17 @@
 #include "impressionistDoc.h"
 #include "impressionistUI.h"
 #include "LineBrush.h"
-#include <math.h>
 
 
 LineBrush::LineBrush(ImpressionistDoc* pDoc, char* name) :
 	ImpBrush(pDoc, name)
 {
+	lastCursor = Point(0, 0);
 }
 
 void LineBrush::BrushBegin(const Point source, const Point target)
 {
+	lastCursor = source;
 	BrushMove(source, target);
 }
 
@@ -25,12 +26,29 @@ void LineBrush::BrushMove(const Point source, const Point target)
 {
 	ImpressionistDoc* pDoc = GetDocument();
 	if (pDoc == NULL) {
-		printf("PointBrush::BrushMove  document is NULL\n");
+		printf("PointBrush::BrushMove document is NULL\n");
 		return;
 	}
 	GLdouble lineLength = pDoc->getSize();
 	int lineWidth = pDoc->getLineWidth();
-	GLdouble lineAngle = pDoc->getLineAngle();
+	GLdouble lineAngle = pDoc->getLineAngle(); 
+	double rad;
+	Point grad;
+	switch (m_strokeDirectionType)
+	{
+	case STROKE_SLIDER_RIGHT_MOUSE:
+		break;
+	case STROKE_GRADIENT:
+		lineAngle = static_cast<int>(computeGradAngle(source) + 90) % 360;
+		break;
+	case STROKE_BRUSH_DIRECTION:
+		rad = (atan2(source.y - lastCursor.y, source.x - lastCursor.x));
+		lineAngle = (rad > 0 ? rad : (2 * PI + rad)) * 360 / (2 * PI);
+		break;
+	default:
+		break;
+	}
+
 	glLineWidth(lineWidth);
 	glBegin(GL_LINES);
 	SetColor(source);
@@ -44,5 +62,26 @@ void LineBrush::BrushMove(const Point source, const Point target)
 void LineBrush::BrushEnd(const Point source, const Point target)
 {
 	// do nothing so far
+}
+
+double LineBrush::computeGradAngle(const Point source)
+{
+	std::vector<std::vector<double>>sourceMat(5, std::vector<double>(5, 0));
+	for (int i = -2; i <= 2; i++)
+	{
+		for (int j = -2; j <= 2; j++)
+		{
+			GLubyte*p = GetDocument()->GetOriginalPixel(source.x+i, source.y+j);
+			sourceMat[i+2][j+2] = 0.299 * p[0] + 0.587 * p[1] + 0.144 * p[2];
+		}
+	}
+	std::vector<std::vector<double>>gaussian = ConvolutionUtils::getGaussian(5);
+	auto blurredMat = ConvolutionUtils::applyKernel(gaussian, sourceMat);
+	std::vector<std::vector<double>>xDerivativeFilter{ {1,0,-1},{2,0,-2},{1,0,-1} };
+	std::vector<std::vector<double>>yDerivativeFilter{ {1,2,1},{0,0,0},{-1,-2,-1} };
+	auto xGrad = ConvolutionUtils::applyKernel(xDerivativeFilter, sourceMat);
+	auto yGrad = ConvolutionUtils::applyKernel(yDerivativeFilter, sourceMat);
+	double rad = atan2(xGrad[2][2], yGrad[2][2]);
+	return (rad > 0 ? rad : (2 * PI + rad)) * 360 / (2 * PI);
 }
 

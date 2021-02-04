@@ -8,7 +8,6 @@
 #include "impressionistDoc.h"
 #include "impressionistUI.h"
 #include "CircleBrush.h"
-#include <math.h>
 
 const int CIRCLE_POINTS = 100;
 static GLdouble theta = 0;

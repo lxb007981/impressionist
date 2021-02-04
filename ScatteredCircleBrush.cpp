@@ -9,7 +9,6 @@
 #include "impressionistUI.h"
 #include "ScatteredCircleBrush.h"
 #include <time.h>
-#include <math.h>
 
 const int CIRCLE_POINTS = 100;
 static GLdouble theta = 0;

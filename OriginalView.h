@@ -31,11 +31,12 @@ public:
 	void resizeWindow(int width, int height);
 
 	ImpressionistDoc*	m_pDoc;
-
+	void setCursor(const Point coord);
+	void showMarker();
 private:
 	int	m_nWindowWidth, 
 		m_nWindowHeight;
-
+	Point cursor;
 };
 
 #endif

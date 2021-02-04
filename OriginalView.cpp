@@ -74,7 +74,7 @@ void OriginalView::draw()
 		glPixelStorei( GL_UNPACK_ROW_LENGTH, m_pDoc->m_nWidth );
 		glDrawBuffer( GL_BACK );
 		glDrawPixels( drawWidth, drawHeight, GL_RGB, GL_UNSIGNED_BYTE, bitstart );
-
+		showMarker();
 	}
 			
 	glFlush();
@@ -89,5 +89,20 @@ void OriginalView::resizeWindow(int	width,
 								int	height)
 {
 	resize(x(), y(), width, height);
+}
+
+void OriginalView::setCursor(const Point coord)
+{
+	cursor = coord;
+	redraw();
+}
+
+void OriginalView::showMarker()
+{
+	glPointSize(5);
+	glBegin(GL_POINTS);
+	glColor3ub(255, 0, 0);
+	glVertex2d(cursor.x, m_nWindowHeight - cursor.y);
+	glEnd();
 }
 

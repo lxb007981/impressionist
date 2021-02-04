@@ -25,6 +25,7 @@ public:
 
 	int     clearCanvas();                  // called by the UI to clear the drawing canvas
 	void	setBrushType(int type);			// called by the UI to set the brushType
+	void	setStrokeDirectionType(int type);			// called by the UI to set the brushType
 	int		getSize();						// get the UI size
 	int		getLineWidth();					// get the brush line width
 	int		getLineAngle();					// get the brush line angle

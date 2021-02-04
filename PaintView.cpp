@@ -120,13 +120,16 @@ void PaintView::draw()
 			RestoreContent();
 			break;
 		case RIGHT_MOUSE_DOWN:
-
+			m_pDoc->m_pCurrentBrush->RightMouseBegin(source, target);
+			
 			break;
 		case RIGHT_MOUSE_DRAG:
-
+			RestoreContent();
+			m_pDoc->m_pCurrentBrush->RightMouseMove(source, target);
 			break;
 		case RIGHT_MOUSE_UP:
-
+			RestoreContent();
+			m_pDoc->m_pCurrentBrush->RightMouseEnd(source, target);
 			break;
 
 		default:
@@ -170,6 +173,7 @@ int PaintView::handle(int event)
 		else
 			eventToDo=LEFT_MOUSE_DRAG;
 		isAnEvent=1;
+		m_pDoc->m_pUI->m_origView->setCursor(coord);
 		redraw();
 		break;
 	case FL_RELEASE:
@@ -185,6 +189,7 @@ int PaintView::handle(int event)
 	case FL_MOVE:
 		coord.x = Fl::event_x();
 		coord.y = Fl::event_y();
+		m_pDoc->m_pUI->m_origView->setCursor(coord);
 		break;
 	default:
 		return 0;

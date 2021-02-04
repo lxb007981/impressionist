@@ -258,9 +258,23 @@ void ImpressionistUI::cb_brushChoice(Fl_Widget* o, void* v)
 	{
 		pUI->m_LineWidthSlider->activate();
 		pUI->m_LineAngleSlider->activate();
+		pUI->m_StrokeDirectionChoice->activate();
+	}
+	else {
+		pUI->m_LineWidthSlider->deactivate();
+		pUI->m_LineAngleSlider->deactivate();
+		pUI->m_StrokeDirectionChoice->deactivate();
 	}
 
 	pDoc->setBrushType(type);
+}
+
+void ImpressionistUI::cb_strokeDirectionChoice(Fl_Widget* o, void* v)
+{
+	ImpressionistUI* pUI = ((ImpressionistUI*)(o->user_data()));
+	ImpressionistDoc* pDoc = pUI->getDocument();
+	int type = (int)v;
+	pDoc->setStrokeDirectionType(type);
 }
 
 //------------------------------------------------------------
@@ -299,6 +313,7 @@ void ImpressionistUI::cb_alphaSlides(Fl_Widget* o, void* v)
 {
 	((ImpressionistUI*)(o->user_data()))->m_nAlpha = double(((Fl_Slider*)o)->value());
 }
+
 
 //---------------------------------- per instance functions --------------------------------------
 
@@ -427,6 +442,13 @@ Fl_Menu_Item ImpressionistUI::brushTypeMenu[NUM_BRUSH_TYPE+1] = {
   {0}
 };
 
+// Stroke direction choice menu definition
+Fl_Menu_Item ImpressionistUI::strokeDirectionMenu[NUM_STROKE_DIRECTION + 1] = {
+  {"Slider/Right Mouse",	FL_ALT + 's', (Fl_Callback*)ImpressionistUI::cb_strokeDirectionChoice, (void*)STROKE_SLIDER_RIGHT_MOUSE},
+  {"Gradient",				FL_ALT + 'g', (Fl_Callback*)ImpressionistUI::cb_strokeDirectionChoice, (void*)STROKE_GRADIENT},
+  {"Brush Direction",		FL_ALT + 'b', (Fl_Callback*)ImpressionistUI::cb_strokeDirectionChoice, (void*)STROKE_BRUSH_DIRECTION},
+  {0}
+};
 
 
 //----------------------------------------------------
@@ -477,6 +499,11 @@ ImpressionistUI::ImpressionistUI() {
 		m_ClearCanvasButton->user_data((void*)(this));
 		m_ClearCanvasButton->callback(cb_clear_canvas_button);
 
+		m_StrokeDirectionChoice = new Fl_Choice(114, 40, 150, 25, "&Stroke Direction");
+		m_StrokeDirectionChoice->user_data((void*)(this));	// record self to be used by static callback functions
+		m_StrokeDirectionChoice->menu(strokeDirectionMenu);
+		m_StrokeDirectionChoice->callback(cb_strokeDirectionChoice);
+		m_StrokeDirectionChoice->deactivate();
 
 		// Add brush size slider to the dialog 
 		m_BrushSizeSlider = new Fl_Value_Slider(10, 80, 300, 20, "Size");
