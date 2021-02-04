@@ -76,11 +76,11 @@ double LineBrush::computeGradAngle(const Point source)
 		}
 	}
 	std::vector<std::vector<double>>gaussian = ConvolutionUtils::getGaussian(5);
-	auto blurredMat = ConvolutionUtils::applyKernel(gaussian, sourceMat);
+	auto blurredMat = ConvolutionUtils::applyKernel(sourceMat, gaussian);
 	std::vector<std::vector<double>>xDerivativeFilter{ {1,0,-1},{2,0,-2},{1,0,-1} };
 	std::vector<std::vector<double>>yDerivativeFilter{ {1,2,1},{0,0,0},{-1,-2,-1} };
-	auto xGrad = ConvolutionUtils::applyKernel(xDerivativeFilter, sourceMat);
-	auto yGrad = ConvolutionUtils::applyKernel(yDerivativeFilter, sourceMat);
+	auto xGrad = ConvolutionUtils::applyKernel(sourceMat, xDerivativeFilter);
+	auto yGrad = ConvolutionUtils::applyKernel(sourceMat, yDerivativeFilter);
 	double rad = atan2(xGrad[2][2], yGrad[2][2]);
 	return (rad > 0 ? rad : (2 * PI + rad)) * 360 / (2 * PI);
 }

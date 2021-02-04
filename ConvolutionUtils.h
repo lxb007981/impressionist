@@ -6,7 +6,7 @@ class ConvolutionUtils
 {
 public:
 	static std::vector<std::vector<double>>getGaussian(int size, double sigma = 0.84089642);
-	static std::vector<std::vector<double>>applyKernel(const std::vector<std::vector<double>>&kernel, const std::vector<std::vector<double>>&sourceMat);
+	static std::vector<std::vector<double>>applyKernel(const std::vector<std::vector<double>>&sourceMat, const std::vector<std::vector<double>>&kernel);
 	//conv2(source, kernel, 'same') need to be square source and square kernel
 };
 
