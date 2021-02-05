@@ -44,6 +44,7 @@ public:
 	Fl_Button*          m_ClearCanvasButton;
 	Fl_Button*			m_AutoPaintButton;
 	Fl_Button*			m_EnableRandomizedAutoPaintSizeButton;
+	Fl_Button*			m_Swap;
 	// Member functions
 	void				setDocument(ImpressionistDoc* doc);
 	ImpressionistDoc*	getDocument();
@@ -97,6 +98,7 @@ private:
 	static void cb_alphaSlides(Fl_Widget* o, void* v);
 	static void cb_strokeDirectionChoice(Fl_Widget* o, void* v);
 	static void cb_enableRandomizedAutoPaintSize(Fl_Widget* o, void* v);
+	static void cb_swap(Fl_Menu_* o, void* v);
 };
 
 #endif

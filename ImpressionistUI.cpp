@@ -235,6 +235,11 @@ void ImpressionistUI::cb_undo(Fl_Menu_* o, void* v)
 	ImpressionistDoc* pDoc = whoami(o)->getDocument();
 	pDoc->undo();
 }
+void ImpressionistUI::cb_swap(Fl_Menu_* o, void* v)
+{
+	ImpressionistDoc* pDoc = whoami(o)->getDocument();
+	pDoc->swap();
+}
 
 //-----------------------------------------------------------
 // Brings up an about dialog box
@@ -438,7 +443,7 @@ Fl_Menu_Item ImpressionistUI::menuitems[] = {
 		{ "&Save Image...",	FL_ALT + 's', (Fl_Callback *)ImpressionistUI::cb_save_image },
 		{ "&Brushes...",	FL_ALT + 'b', (Fl_Callback *)ImpressionistUI::cb_brushes }, 
 		{ "&Clear Canvas", FL_ALT + 'c', (Fl_Callback *)ImpressionistUI::cb_clear_canvas, 0, FL_MENU_DIVIDER },
-		
+		{ "&Swap", FL_ALT + 'a', (Fl_Callback*)ImpressionistUI::cb_swap },
 		{ "&Quit",			FL_ALT + 'q', (Fl_Callback *)ImpressionistUI::cb_exit },
 		{ 0 },
 

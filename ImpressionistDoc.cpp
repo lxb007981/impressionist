@@ -207,6 +207,14 @@ int ImpressionistDoc::clearCanvas()
 	
 	return 0;
 }
+void ImpressionistDoc::swap()
+{
+	unsigned char* m_tmp = m_ucPainting;
+	m_ucPainting = m_ucBitmap;
+	m_ucBitmap = m_tmp;
+	m_pUI->m_paintView->refresh();
+	m_pUI->m_origView->refresh();
+}
 void ImpressionistDoc::updatePrev() {
 	memcpy(m_ucPaintingPrev, m_ucPainting, m_nPaintWidth * m_nPaintHeight * 3);
 }

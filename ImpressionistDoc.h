@@ -35,6 +35,7 @@ public:
 	double	getAlpha();
 	void	setSize(int size);				// set the UI size
 	char*	getImageName();					// get the current image name
+	void    swap();                          //swap 
 
 // Attributes
 public:
