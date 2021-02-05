@@ -30,21 +30,29 @@ void CircleBrush::BrushBegin(const Point source, const Point target)
 void CircleBrush::BrushMove(const Point source, const Point target)
 {
 	ImpressionistDoc* pDoc = GetDocument();
-
+	int size = pDoc->getSize();
 	if (pDoc == NULL) {
 		printf("PointBrush::BrushMove  document is NULL\n");
 		return;
 	}
-
-	glBegin(GL_POLYGON);
-	SetColor(source);
-	
-	for (int i = 0; i < CIRCLE_POINTS; i++)
+	if (size > 1)
 	{
-		theta = 2 * PI / CIRCLE_POINTS * i;
-		glVertex2d(target.x + radius * cos(theta), target.y + radius * sin(theta));
+		glBegin(GL_POLYGON);
+		SetColor(source);
+
+		for (int i = 0; i < CIRCLE_POINTS; i++)
+		{
+			theta = 2 * PI / CIRCLE_POINTS * i;
+			glVertex2d(target.x + radius * cos(theta), target.y + radius * sin(theta));
+		}
+		glEnd();
 	}
-	glEnd();
+	else {
+		glBegin(GL_POINTS);
+		SetColor(source);
+		glVertex2d(target.x, target.y);
+		glEnd();
+	}
 }
 
 void CircleBrush::BrushEnd(const Point source, const Point target)

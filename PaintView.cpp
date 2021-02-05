@@ -17,7 +17,7 @@
 #define RIGHT_MOUSE_DOWN	4
 #define RIGHT_MOUSE_DRAG	5
 #define RIGHT_MOUSE_UP		6
-
+#define AUTO_PAINT			7
 
 #ifndef WIN32
 #define min(a, b)	( ( (a)<(b) ) ? (a) : (b) )
@@ -132,7 +132,11 @@ void PaintView::draw()
 			RestoreContent();
 			m_pDoc->m_pCurrentBrush->RightMouseEnd(source, target);
 			break;
-
+		case AUTO_PAINT:
+			autoPaint(m_pDoc->m_pUI->getRandAutoSize());
+			SaveCurrentContent();
+			RestoreContent();
+			break;
 		default:
 			printf("Unknown event!!\n");		
 			break;
@@ -213,6 +217,97 @@ void PaintView::resizeWindow(int width, int height)
 	resize(x(), y(), width, height);
 }
 
+void PaintView::autoPaint(bool rand)
+{
+	ImpBrush* brush = m_pDoc->m_pCurrentBrush;
+	int size = m_pDoc->getSize();
+	int lineWidth = m_pDoc->getLineWidth();
+	int lineAngle = m_pDoc->getLineAngle();
+	if (!strcmp(brush->BrushName(), "Lines") || !strcmp(brush->BrushName(), "Scattered Lines"))
+	{
+		size = lineWidth;
+	}
+	if (size > 5 && !strcmp(brush->BrushName(), "Blur") || !strcmp(brush->BrushName(), "Sharpen"))
+	{
+		size -= 5;
+	}
+	if (!rand)
+	{
+		for (int i = 0; i < m_nWindowWidth; i += size)
+		{
+			for (int j = 0; j < m_nWindowHeight; j += size)
+			{
+				Point p(i, j);
+				brush->BrushBegin(p, p);
+			}
+		}
+		for (int i = 0; i < m_nWindowWidth; i += size)
+		{
+			Point p(i, m_nWindowHeight - 1);
+			brush->BrushBegin(p, p);
+		}
+		for (int i = 0; i < m_nWindowHeight; i += size)
+		{
+			Point p(m_nWindowWidth - 1, i);
+			brush->BrushBegin(p, p);
+		}
+	}
+	else {
+		std::vector<Point>paintList;
+		paintList.reserve((m_nWindowWidth + 1) * (m_nWindowHeight + 1) / size / size);
+		srand(time(NULL));
+		int x, y;
+		for (int i = 0; i < m_nWindowWidth; i += size)
+		{
+			for (int j = 0; j < m_nWindowHeight; j += size)
+			{
+				x = i + std::rand() % 30 - 15;
+				y = j + std::rand() % 30 - 15;
+				x = x % m_nWindowWidth;
+				y = y % m_nWindowHeight;
+				paintList.emplace_back(x, y);
+			}
+		}
+		for (int i = 0; i < m_nWindowWidth; i += size)
+		{
+			paintList.emplace_back(i, m_nWindowHeight - 1);
+		}
+		for (int i = 0; i < m_nWindowHeight; i += size)
+		{
+			paintList.emplace_back(m_nWindowWidth - 1, i);
+		}
+		const int SIZE = size;
+		const int LINEWIDTH = lineWidth;
+		std::random_shuffle(paintList.begin(), paintList.end());
+		for (auto &point : paintList) {
+			if (std::rand() % 2) {
+				if (size > SIZE)
+				{
+					size -= 1;
+				}
+				else {
+					size += 1;
+				}
+			}
+			if (std::rand() % 2) {
+				if (lineWidth > LINEWIDTH)
+				{
+					lineWidth -= 1;
+				}
+				else {
+					lineWidth += 1;
+				}
+			}
+			lineAngle += std::rand() % (45) - (22);
+			lineAngle = (lineAngle + 360) % 360;
+			m_pDoc->m_pUI->setSize(size);
+			m_pDoc->m_pUI->setLineAngle(lineAngle);
+			m_pDoc->m_pUI->setLineWidth(lineWidth);
+			brush->BrushBegin(point, point);
+		}
+	}
+}
+
 void PaintView::SaveCurrentContent()
 {
 	// Tell openGL to read from the front buffer when capturing
@@ -248,4 +343,11 @@ void PaintView::RestoreContent()
 				  m_pPaintBitstart);
 
 //	glDrawBuffer(GL_FRONT);
+}
+
+void PaintView::sendAutoPaintEvent()
+{
+	isAnEvent = 1;
+	eventToDo = AUTO_PAINT;
+	redraw();
 }

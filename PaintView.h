@@ -12,6 +12,9 @@
 #include <FL/gl.h>
 #include <GL/glu.h>
 #include <stdlib.h>
+#include <vector>
+#include <algorithm>
+#include <time.h>
 
 class ImpressionistDoc;
 
@@ -25,11 +28,11 @@ public:
 	void refresh();
 	
 	void resizeWindow(int width, int height);
-
+	void autoPaint(bool rand);
 	void SaveCurrentContent();
 
 	void RestoreContent();
-
+	void sendAutoPaintEvent();
 	ImpressionistDoc *m_pDoc;
 
 private:

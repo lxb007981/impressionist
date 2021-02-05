@@ -49,7 +49,7 @@ void SharpenBrush::BrushMove(const Point source, const Point target)
 	pixelFilter(sharpenedMatG);
 	pixelFilter(sharpenedMatB);
 	int paintSize = halfSize;
-	if (halfSize > 10) {
+	if (size > 4) {
 		paintSize = halfSize - 2;
 	}
 	for (int i = -paintSize; i <= paintSize; i++)

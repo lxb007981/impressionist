@@ -9,6 +9,7 @@
 
 #include "impressionist.h"
 #include "bitmap.h"
+#include <algorithm>
 
 class ImpressionistUI;
 
@@ -34,7 +35,6 @@ public:
 	double	getAlpha();
 	void	setSize(int size);				// set the UI size
 	char*	getImageName();					// get the current image name
-	
 
 // Attributes
 public:

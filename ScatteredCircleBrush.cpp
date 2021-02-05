@@ -34,7 +34,7 @@ void ScatteredCircleBrush::BrushMove(const Point source, const Point target)
 	ImpressionistDoc* pDoc = GetDocument();
 	int size = pDoc->getSize();
 	if (pDoc == NULL) {
-		printf("PointBrush::BrushMove  document is NULL\n");
+		printf("ScatteredCircleBrush::BrushMove  document is NULL\n");
 		return;
 	}
 	srand((unsigned)time(NULL));
@@ -43,15 +43,24 @@ void ScatteredCircleBrush::BrushMove(const Point source, const Point target)
 		int offsetX = -size / 2 + rand() % size;
 		int offsetY = -size / 2 + rand() % size;
 		Point newSource(source.x + offsetX, source.y + offsetY); 
-		glBegin(GL_POLYGON);
-		SetColor(newSource);
 		int newBaseX = target.x + offsetX, newBaseY = target.y + offsetY;
-		for (int j = 0; j < CIRCLE_POINTS; j++)
+		if (size > 1)
 		{
-			theta = 2 * PI / CIRCLE_POINTS * j;
-			glVertex2d(newBaseX + radius * cos(theta), newBaseY + radius * sin(theta));
+			glBegin(GL_POLYGON);
+			SetColor(newSource);
+			for (int j = 0; j < CIRCLE_POINTS; j++)
+			{
+				theta = 2 * PI / CIRCLE_POINTS * j;
+				glVertex2d(newBaseX + radius * cos(theta), newBaseY + radius * sin(theta));
+			}
+			glEnd();
 		}
-		glEnd();
+		else {
+			glBegin(GL_POINTS);
+			SetColor(newSource);
+			glVertex2d(newBaseX, newBaseY);
+			glEnd();
+		}
 	}
 }
 

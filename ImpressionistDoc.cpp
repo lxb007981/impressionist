@@ -79,6 +79,7 @@ char* ImpressionistDoc::getImageName()
 	return m_imageName;
 }
 
+
 //---------------------------------------------------------
 // Called by the UI when the user changes the brush type.
 // type: one of the defined brush types.

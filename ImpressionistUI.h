@@ -42,7 +42,8 @@ public:
 	Fl_Slider*			m_LineAngleSlider;
 	Fl_Slider*			m_AlphaSlider;
 	Fl_Button*          m_ClearCanvasButton;
-
+	Fl_Button*			m_AutoPaintButton;
+	Fl_Button*			m_EnableRandomizedAutoPaintSizeButton;
 	// Member functions
 	void				setDocument(ImpressionistDoc* doc);
 	ImpressionistDoc*	getDocument();
@@ -56,6 +57,7 @@ public:
 	int					getLineWidth();
 	int					getLineAngle();
 	double				getAlpha();
+	bool				getRandAutoSize();
 	void				setSize(int size);
 	void				setLineWidth(int lineWidth);
 	void				setLineAngle(int lineAngle);
@@ -69,6 +71,7 @@ private:
 	int		m_nLineWidth;
 	int		m_nLineAngle;
 	double	m_nAlpha;
+	bool	m_randAutoPaintSize;
 	// Static class members
 	static Fl_Menu_Item		menuitems[];
 	static Fl_Menu_Item		brushTypeMenu[NUM_BRUSH_TYPE + 1];
@@ -87,12 +90,13 @@ private:
 	static void cb_undo(Fl_Menu_* o, void* v);
 	static void	cb_brushChoice(Fl_Widget* o, void* v);
 	static void	cb_clear_canvas_button(Fl_Widget* o, void* v);
+	static void cb_autoPaintEvent(Fl_Widget* o, void* v);
 	static void	cb_sizeSlides(Fl_Widget* o, void* v);
 	static void cb_lineWidthSlides(Fl_Widget* o, void* v);
 	static void cb_lineAngleSlides(Fl_Widget* o, void* v);
 	static void cb_alphaSlides(Fl_Widget* o, void* v);
 	static void cb_strokeDirectionChoice(Fl_Widget* o, void* v);
-
+	static void cb_enableRandomizedAutoPaintSize(Fl_Widget* o, void* v);
 };
 
 #endif

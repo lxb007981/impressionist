@@ -281,6 +281,11 @@ void ImpressionistUI::cb_strokeDirectionChoice(Fl_Widget* o, void* v)
 	pDoc->setStrokeDirectionType(type);
 }
 
+void ImpressionistUI::cb_enableRandomizedAutoPaintSize(Fl_Widget* o, void* v)
+{
+	((ImpressionistUI*)(o->user_data()))->m_randAutoPaintSize = bool(((Fl_Check_Button*)o)->value());
+}
+
 //------------------------------------------------------------
 // Clears the paintview canvas.
 // Called by the UI when the clear canvas button is pushed
@@ -292,7 +297,11 @@ void ImpressionistUI::cb_clear_canvas_button(Fl_Widget* o, void* v)
 	pDoc->clearCanvas();
 }
 
-
+void ImpressionistUI::cb_autoPaintEvent(Fl_Widget* o, void* v)
+{
+	ImpressionistUI* pUI = ((ImpressionistUI*)(o->user_data()));
+	pUI->m_paintView->sendAutoPaintEvent();
+}
 //-----------------------------------------------------------
 // Updates the brush size to use from the value of the size
 // slider
@@ -380,6 +389,11 @@ int ImpressionistUI::getLineAngle()
 double ImpressionistUI::getAlpha()
 {
 	return m_nAlpha;
+}
+
+bool ImpressionistUI::getRandAutoSize()
+{
+	return m_randAutoPaintSize;
 }
 
 //-------------------------------------------------
@@ -495,7 +509,7 @@ ImpressionistUI::ImpressionistUI() {
 	m_nLineWidth = 1;
 	m_nLineAngle = 0;
 	m_nAlpha = 1.00;
-
+	m_randAutoPaintSize = false;
 	// brush dialog definition
 	m_brushDialog = new Fl_Window(400, 325, "Brush Dialog");
 		// Add a brush type choice to the dialog
@@ -567,6 +581,22 @@ ImpressionistUI::ImpressionistUI() {
 		m_AlphaSlider->value(m_nAlpha);
 		m_AlphaSlider->align(FL_ALIGN_RIGHT);
 		m_AlphaSlider->callback(cb_alphaSlides);
+
+
+		m_EnableRandomizedAutoPaintSizeButton = new Fl_Check_Button(10, 200, 150, 25, "Random Size");
+		m_EnableRandomizedAutoPaintSizeButton->value(m_randAutoPaintSize);
+		m_EnableRandomizedAutoPaintSizeButton->user_data((void*)(this));
+		m_EnableRandomizedAutoPaintSizeButton->callback(cb_enableRandomizedAutoPaintSize);
+
+
+		m_AutoPaintButton = new Fl_Button(160, 200, 150, 25, "&Auto Paint");
+		m_AutoPaintButton->user_data((void*)(this));
+		m_AutoPaintButton->callback(cb_autoPaintEvent);
+
+
+
+
+
 
 		m_brushDialog->end();
 

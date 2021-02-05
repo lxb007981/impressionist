@@ -9,7 +9,7 @@
 #include "impressionistUI.h"
 #include "BlurBrush.h"
 #include "ConvolutionUtils.h"
-
+//TODO: bug: after normal paint, kernel based brush will behave incorrectly
 
 BlurBrush::BlurBrush(ImpressionistDoc* pDoc, char* name) :
 	ImpBrush(pDoc, name)
@@ -46,7 +46,7 @@ void BlurBrush::BrushMove(const Point source, const Point target)
 	auto blurredMatG = ConvolutionUtils::applyKernel(sourceMatG,gaussian);
 	auto blurredMatB = ConvolutionUtils::applyKernel(sourceMatB,gaussian);
 	int paintSize = halfSize;
-	if (halfSize > 10) {
+	if (size > 4) {
 		paintSize = halfSize - 2;
 	}
 	for (int i = -paintSize; i <= paintSize; i++)
