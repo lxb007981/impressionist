@@ -45,6 +45,9 @@ void SharpenBrush::BrushMove(const Point source, const Point target)
 	auto sharpenedMatR = ConvolutionUtils::applyKernel(sourceMatR, sharpenFilter);
 	auto sharpenedMatG = ConvolutionUtils::applyKernel(sourceMatG, sharpenFilter);
 	auto sharpenedMatB = ConvolutionUtils::applyKernel(sourceMatB, sharpenFilter);
+	pixelFilter(sharpenedMatR);
+	pixelFilter(sharpenedMatG);
+	pixelFilter(sharpenedMatB);
 	int paintSize = halfSize;
 	if (halfSize > 10) {
 		paintSize = halfSize - 2;
@@ -64,5 +67,22 @@ void SharpenBrush::BrushMove(const Point source, const Point target)
 void SharpenBrush::BrushEnd(const Point source, const Point target)
 {
 	// do nothing so far
+}
+
+void SharpenBrush::pixelFilter(std::vector<std::vector<double>>& mat)
+{
+	size_t size = mat.size();
+	for (size_t i = 0; i < size; i++)
+	{
+		for (size_t j = 0; j < size; j++)
+		{
+			if (mat[i][j] > 255) {
+				mat[i][j] = 255;
+			}
+			if (mat[i][j] < 0) {
+				mat[i][j] = 0;
+			}
+		}
+	}
 }
 

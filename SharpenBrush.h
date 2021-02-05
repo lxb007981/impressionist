@@ -8,6 +8,7 @@
 #define SHARPENBRUSH_H
 
 #include "ImpBrush.h"
+#include <vector>
 
 class SharpenBrush : public ImpBrush
 {
@@ -18,6 +19,7 @@ public:
 	void BrushMove(const Point source, const Point target);
 	void BrushEnd(const Point source, const Point target);
 	char* BrushName(void);
+	void pixelFilter(std::vector<std::vector<double>>& mat);
 };
 
 #endif
