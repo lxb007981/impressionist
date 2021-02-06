@@ -20,6 +20,7 @@ enum
 	BRUSH_SCATTERED_CIRCLES,
 	BRUSH_BLUR,
 	BRUSH_SHARPEN,
+	BRUSH_ALPHA,
 	NUM_BRUSH_TYPE // Make sure this stays at the end!
 };
 enum

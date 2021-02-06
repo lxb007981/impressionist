@@ -23,7 +23,7 @@ public:
 	int		loadImage(char *iname);			// called by the UI to load image
 	int		loadDissolveImage(char* iname);
 	int		loadGradientImage(char* iname);
-
+	int		loadAlphaImg(char* iname);
 	int		saveImage(char *iname);			// called by the UI to save image
 
 
@@ -50,17 +50,20 @@ public:
 	int				m_nWidth, 
 					m_nHeight;
 	// Dimensions of the paint window.
-	int				m_nPaintWidth, 
-					m_nPaintHeight;	
-	int				m_nDissolveWidth,
-					m_nDissolveHeight;
+	int				m_nPaintWidth,
+					m_nPaintHeight,
+					m_nDissolveWidth,
+					m_nDissolveHeight,
+					m_nAlphaWidth,
+					m_nAlphaHeight;
+
 	// Bitmaps for original image and painting.
 	unsigned char*	m_ucBitmap;
 	unsigned char*	m_ucPainting;
 	unsigned char*	m_ucPaintingPrev;
 	unsigned char*	m_ucDissolvedImg;
 	unsigned char*	m_ucGradientImg;
-
+	unsigned char*	m_ucAlphaImg;
 
 	// The current active brush.
 	ImpBrush*			m_pCurrentBrush;	
@@ -77,6 +80,7 @@ public:
 	GLubyte* GetOriginalPixel( const Point p );  
 	GLubyte* GetDissolveImgPixel(int x, int y);
 	GLubyte* GetGradientImgPixel(int x, int y);
+	GLubyte* GetAlphaPixel(int x, int y);
 
 private:
 	char			m_imageName[256];
