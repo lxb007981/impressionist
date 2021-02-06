@@ -44,6 +44,7 @@ public:
 	int		getDissolveHeight();
 	void    swap();                          //swap 
 
+
 // Attributes
 public:
 	// Dimensions of original window.
@@ -74,6 +75,7 @@ public:
 	// Get the color of the original picture at the specified coord
 	GLubyte* GetOriginalPixel( int x, int y );   
 	// Get the color of the original picture at the specified point	
+	GLubyte* GetPaintingPixel(int x, int y);
 	GLubyte* GetOriginalPixel( const Point p );  
 	GLubyte* GetDissolveImgPixel(int x, int y);
 	GLubyte* GetGradientImgPixel(int x, int y);

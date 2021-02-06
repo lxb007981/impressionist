@@ -235,17 +235,28 @@ void ImpressionistUI::cb_undo(Fl_Menu_* o, void* v)
 	ImpressionistDoc* pDoc = whoami(o)->getDocument();
 	pDoc->undo();
 }
+
 void ImpressionistUI::cb_swap(Fl_Menu_* o, void* v)
 {
 	ImpressionistDoc* pDoc = whoami(o)->getDocument();
 	pDoc->swap();
 }
+void ImpressionistUI::cb_rgb_do(Fl_Widget* o, void* v)
+{
+	
+	ImpressionistUI* pUI = ((ImpressionistUI*)(o->user_data()));
+	pUI->m_paintView->send_RGB_SettingEvent();
+	
 
+}
 void ImpressionistUI::cb_dissolveBox(Fl_Menu_* o, void* v)
 {
 	whoami(o)->m_DissolveDialog->show();
 }
-
+void ImpressionistUI::cb_rgbSetting(Fl_Menu_* o, void* v)
+{
+	whoami(o)->m_RGBSettingDialog->show();
+}
 void ImpressionistUI::cb_dissolve_upload(Fl_Widget* o, void* v)
 {
 	ImpressionistDoc* pDoc = ((ImpressionistUI*)(o->user_data()))->getDocument();
@@ -361,6 +372,18 @@ void ImpressionistUI::cb_autoPaintEvent(Fl_Widget* o, void* v)
 // slider
 // Called by the UI when the size slider is moved
 //-----------------------------------------------------------
+void ImpressionistUI::cb_redSlides(Fl_Widget* o, void* v)
+{
+	((ImpressionistUI*)(o->user_data()))->m_dRed = double(((Fl_Slider*)o)->value());
+}
+void ImpressionistUI::cb_greenSlides(Fl_Widget* o, void* v)
+{
+	((ImpressionistUI*)(o->user_data()))->m_dGreen = double(((Fl_Slider*)o)->value());
+}
+void ImpressionistUI::cb_blueSlides(Fl_Widget* o, void* v)
+{
+	((ImpressionistUI*)(o->user_data()))->m_dBlue = double(((Fl_Slider*)o)->value());
+}
 void ImpressionistUI::cb_sizeSlides(Fl_Widget* o, void* v)
 {
 	((ImpressionistUI*)(o->user_data()))->m_nSize = int(((Fl_Slider*)o)->value());
@@ -448,6 +471,18 @@ double ImpressionistUI::getAlpha()
 {
 	return m_dAlpha;
 }
+double ImpressionistUI::getRed()
+{
+	return m_dRed;
+}
+double ImpressionistUI::getGreen()
+{
+	return m_dGreen;
+}
+double ImpressionistUI::getBlue ()
+{
+	return m_dBlue;
+}
 
 double ImpressionistUI::getDissolveRatio()
 {
@@ -493,6 +528,17 @@ void ImpressionistUI::setAlpha(double alpha)
 	if (m_dAlpha <= 1.00)
 		m_AlphaSlider->value(m_dAlpha);
 }
+void ImpressionistUI::setRGB(double red, double green, double blue) 
+{
+	m_dRed = red; m_dBlue = blue; m_dGreen = green;
+	if ((m_dRed <= 100 && m_dGreen <= 100 && m_dBlue <= 100)&& (m_dRed >= -100 && m_dGreen >= -100 && m_dBlue >= -100))
+	{
+		m_RedSlider->value(red);
+		m_GreenSlider->value(green);
+		m_BlueSlider->value(blue);
+	}
+
+}
 void ImpressionistUI::setDissolveRatio(double ratio)
 {
 	m_dDissolveRatio = ratio;
@@ -517,6 +563,7 @@ Fl_Menu_Item ImpressionistUI::menuitems[] = {
 		{ "&Undo",			FL_ALT + 'u', (Fl_Callback*)ImpressionistUI::cb_undo },
 		{ "&Swap",			FL_ALT + 's', (Fl_Callback*)ImpressionistUI::cb_swap },
 		{ "&Dissolve...",	FL_ALT + 'd', (Fl_Callback*)ImpressionistUI::cb_dissolveBox },
+		{ "&RGB Setting",	FL_ALT + 'w', (Fl_Callback*)ImpressionistUI::cb_rgbSetting },
 		{ 0 },
 
 	{ 0 }
@@ -580,6 +627,9 @@ ImpressionistUI::ImpressionistUI() {
 	m_nLineAngle = 0;
 	m_dAlpha = 1.00;
 	m_dDissolveRatio = 0.00;
+	m_dRed = 0.00;
+	m_dGreen = 0.00;
+	m_dBlue = 0.00;
 	m_bRandAutoPaintSize = false;
 
 	// brush dialog definition
@@ -676,7 +726,48 @@ ImpressionistUI::ImpressionistUI() {
 
 	m_brushDialog->end();
 
+	m_RGBSettingDialog=new Fl_Window(430, 325, "RGB Setting Dialog");
+		m_RedSlider = new Fl_Value_Slider(10, 40, 300, 20, "Red");
+		m_RedSlider->user_data((void*)(this));	// record self to be used by static callback functions
+		m_RedSlider->type(FL_HOR_NICE_SLIDER);
+		m_RedSlider->labelfont(FL_COURIER);
+		m_RedSlider->labelsize(12);
+		m_RedSlider->minimum(-100);
+		m_RedSlider->maximum(100);
+		m_RedSlider->step(0.01);
+		m_RedSlider->value(m_dRed);
+		m_RedSlider->align(FL_ALIGN_RIGHT);
+		m_RedSlider->callback(cb_redSlides);
 
+		m_GreenSlider = new Fl_Value_Slider(10, 70, 300, 20, "Green");
+		m_GreenSlider->user_data((void*)(this));	// record self to be used by static callback functions
+		m_GreenSlider->type(FL_HOR_NICE_SLIDER);
+		m_GreenSlider->labelfont(FL_COURIER);
+		m_GreenSlider->labelsize(12);
+		m_GreenSlider->minimum(-100);
+		m_GreenSlider->maximum(100);
+		m_GreenSlider->step(0.01);
+		m_GreenSlider->value(m_dGreen);
+		m_GreenSlider->align(FL_ALIGN_RIGHT);
+		m_GreenSlider->callback(cb_greenSlides);		
+		
+		m_BlueSlider = new Fl_Value_Slider(10, 100, 300, 20, "Blue");
+		m_BlueSlider->user_data((void*)(this));	// record self to be used by static callback functions
+		m_BlueSlider->type(FL_HOR_NICE_SLIDER);
+		m_BlueSlider->labelfont(FL_COURIER);
+		m_BlueSlider->labelsize(12);
+		m_BlueSlider->minimum(-100);
+		m_BlueSlider->maximum(100);
+		m_BlueSlider->step(0.01);
+		m_BlueSlider->value(m_dBlue);
+		m_BlueSlider->align(FL_ALIGN_RIGHT);
+		m_BlueSlider->callback(cb_blueSlides);
+
+		m_RgbDoButton = new Fl_Button(10, 10, 150, 25, "&Do");
+		m_RgbDoButton->user_data((void*)(this));
+		m_RgbDoButton->callback(cb_rgb_do);
+		m_RGBSettingDialog->end();
+		
 	m_DissolveDialog = new Fl_Window(430, 325, "Dissolve Dialog");
 		m_DissolveRatioSlider = new Fl_Value_Slider(10, 40, 300, 20, "Dissolve Ratio");
 		m_DissolveRatioSlider->user_data((void*)(this));	// record self to be used by static callback functions

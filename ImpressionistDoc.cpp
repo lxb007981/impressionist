@@ -261,6 +261,7 @@ void ImpressionistDoc::swap()
 	m_pUI->m_origView->refresh();
 }
 
+
 void ImpressionistDoc::updatePrev() {
 	memcpy(m_ucPaintingPrev, m_ucPainting, m_nPaintWidth * m_nPaintHeight * 3);
 }
@@ -287,6 +288,20 @@ GLubyte* ImpressionistDoc::GetOriginalPixel( int x, int y )
 		y = m_nHeight-1;
 
 	return (GLubyte*)(m_ucBitmap + 3 * (y*m_nWidth + x));
+}
+GLubyte* ImpressionistDoc::GetPaintingPixel(int x, int y)
+{
+	if (x < 0)
+		x = 0;
+	else if (x >= m_nPaintWidth)
+		x = m_nPaintWidth - 1;
+
+	if (y < 0)
+		y = 0;
+	else if (y >= m_nPaintHeight)
+		y = m_nPaintHeight - 1;
+
+	return (GLubyte*)(m_ucPainting + 3 * (y * m_nPaintWidth + x));
 }
 
 //----------------------------------------------------------------

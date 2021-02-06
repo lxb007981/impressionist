@@ -19,7 +19,7 @@
 #define RIGHT_MOUSE_UP		6
 #define AUTO_PAINT			7
 #define DISSOLVE			8
-
+#define RGBSET				9
 
 
 #ifndef WIN32
@@ -142,12 +142,16 @@ void PaintView::draw()
 			RestoreContent();
 			break;
 		case DISSOLVE:
+			
 			m_pDoc->updatePrev();
 			dissolve(m_pDoc->m_pUI->getDissolveRatio(), m_pDoc->getDissolveImage(), m_pDoc->getDissolveWidth(), m_pDoc->getDissolveHeight());
 			SaveCurrentContent();
 			RestoreContent();
 			break;
-
+		case RGBSET:
+			RestoreContent();
+			rgbDo(m_pDoc->m_pUI->getRed(), m_pDoc->m_pUI->getGreen(), m_pDoc->m_pUI->getBlue());
+			break;
 		default:
 			printf("Unknown event!!\n");		
 			break;
@@ -227,7 +231,49 @@ void PaintView::resizeWindow(int width, int height)
 {
 	resize(x(), y(), width, height);
 }
+void PaintView::rgbDo(double red, double green, double blue)
+{
+	int size = 1;
+	glPointSize(size);
 
+	for (int i = 0; i < m_nWindowWidth; i+=size)
+	{
+		for (int j = 0; j < m_nWindowHeight; j+=size)
+		{
+			GLubyte color[3];
+			memcpy(color, m_pDoc->GetPaintingPixel(i, j), 3);
+
+			GLubyte red1, blue1, green1;
+			if ((red + color[0]) >= 0 && (red + color[0]) <= 255)
+				red1 = red + color[0];
+			else if ((red + color[0]) < 0)
+				red1 = 0;
+			else
+				red1 = 255;
+
+			if ((green + color[1]) >= 0 && (green + color[1]) <= 255)
+				green1 = green + color[1];
+			else if ((green + color[1]) < 0)
+				green1 = 0;
+			else
+				green1 = 255;
+
+			if ((blue + color[2]) >= 0 && (blue + color[2]) <= 255)
+				blue1 = blue + color[2];
+			else if ((blue + color[2]) < 0)
+				blue1 = 0;
+			else
+				blue1 = 255;
+
+			glBegin(GL_POINTS);
+			glColor3ub(red1, green1, blue1);
+			glVertex2d(i, j);
+			glEnd();
+		}
+	}
+
+
+}
 void PaintView::autoPaint(bool rand)
 {
 	ImpBrush* brush = m_pDoc->m_pCurrentBrush;
@@ -403,5 +449,12 @@ void PaintView::sendDissolveEvent()
 {
 	isAnEvent = 1;
 	eventToDo = DISSOLVE;
+	redraw();
+}
+void PaintView::send_RGB_SettingEvent()
+
+{
+	isAnEvent = 1;
+	eventToDo = RGBSET;
 	redraw();
 }

@@ -35,6 +35,8 @@ public:
 	void RestoreContent();
 	void sendAutoPaintEvent();
 	void sendDissolveEvent();
+	void send_RGB_SettingEvent();
+	void rgbDo(double red, double green, double blue);
 	ImpressionistDoc *m_pDoc;
 
 private:

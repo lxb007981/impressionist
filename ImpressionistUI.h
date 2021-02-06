@@ -36,12 +36,16 @@ public:
 // for brush dialog
 	Fl_Window*			m_brushDialog;
 	Fl_Window*			m_DissolveDialog;
+	Fl_Window*			m_RGBSettingDialog;
 	Fl_Choice*			m_BrushTypeChoice;
 	Fl_Choice*			m_StrokeDirectionChoice;
 	Fl_Slider*			m_BrushSizeSlider;
 	Fl_Slider*			m_LineWidthSlider;
 	Fl_Slider*			m_LineAngleSlider;
 	Fl_Slider*			m_AlphaSlider;
+	Fl_Slider*			m_RedSlider;
+	Fl_Slider*			m_GreenSlider;
+	Fl_Slider*			m_BlueSlider;
 	Fl_Slider*			m_DissolveRatioSlider;
 	Fl_Button*          m_ClearCanvasButton;
 	Fl_Button*			m_AutoPaintButton;
@@ -51,6 +55,9 @@ public:
 	Fl_Button*			m_Swap;
 	Fl_Button*			m_DissolveButton;
 	Fl_Button*			m_DissolveUploadButton;
+	Fl_Button*			m_RgbDoButton;
+	Fl_Button*			m_Undo;
+	
 
 
 	// Member functions
@@ -66,12 +73,16 @@ public:
 	int					getLineWidth();
 	int					getLineAngle();
 	double				getAlpha();
+	double				getRed();
+	double				getGreen();
+	double				getBlue();
 	double				getDissolveRatio();
 	bool				getRandAutoSize();
 	void				setSize(int size);
 	void				setLineWidth(int lineWidth);
 	void				setLineAngle(int lineAngle);
 	void				setAlpha(double alpha);
+	void				setRGB(double red, double green, double blue);
 	void				setDissolveRatio(double ratio);
 
 private:
@@ -82,6 +93,9 @@ private:
 	int		m_nLineWidth;
 	int		m_nLineAngle;
 	double	m_dAlpha;
+	double	m_dRed;
+	double	m_dGreen;
+	double	m_dBlue;
 	double	m_dDissolveRatio;
 	bool	m_bRandAutoPaintSize;
 
@@ -108,15 +122,20 @@ private:
 	static void cb_lineWidthSlides(Fl_Widget* o, void* v);
 	static void cb_lineAngleSlides(Fl_Widget* o, void* v);
 	static void cb_alphaSlides(Fl_Widget* o, void* v);
+	static void cb_redSlides(Fl_Widget* o, void* v);
+	static void cb_blueSlides(Fl_Widget* o, void* v);
+	static void cb_greenSlides(Fl_Widget* o, void* v);
 	static void cb_dissolveRatioSlides(Fl_Widget* o, void* v);
 	static void cb_strokeDirectionChoice(Fl_Widget* o, void* v);
 	static void cb_enableRandomizedAutoPaintSize(Fl_Widget* o, void* v);
 	static void cb_swap(Fl_Menu_* o, void* v);
 	static void cb_dissolveBox(Fl_Menu_* o, void* v);
+	static void cb_rgbSetting(Fl_Menu_* o, void* v);
 	static void cb_dissolve_upload(Fl_Widget* o, void* v);
 	static void cb_dissolve(Fl_Widget* o, void* v);
 	static void cb_enableUserGradient(Fl_Widget* o, void* v);
 	static void cb_user_gradient_upload(Fl_Widget* o, void* v);
+	static void cb_rgb_do(Fl_Widget* o, void* v);
 
 };
 
