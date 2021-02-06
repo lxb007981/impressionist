@@ -34,12 +34,12 @@ void LineBrush::BrushMove(const Point source, const Point target)
 	GLdouble lineAngle = pDoc->getLineAngle(); 
 	double rad;
 	Point grad;
-	switch (m_strokeDirectionType)
+	switch (m_nStrokeDirectionType)
 	{
 	case STROKE_SLIDER_RIGHT_MOUSE:
 		break;
 	case STROKE_GRADIENT:
-		lineAngle = static_cast<int>(computeGradAngle(source) + 90) % 360;
+		lineAngle = static_cast<int>(computeGradAngle(source, m_bUserGradient) + 90) % 360;
 		break;
 	case STROKE_BRUSH_DIRECTION:
 		rad = (atan2(source.y - lastCursor.y, source.x - lastCursor.x));
@@ -64,14 +64,21 @@ void LineBrush::BrushEnd(const Point source, const Point target)
 	// do nothing so far
 }
 
-double LineBrush::computeGradAngle(const Point source)
+double LineBrush::computeGradAngle(const Point source, bool useUserGradient)
 {
 	std::vector<std::vector<double>>sourceMat(5, std::vector<double>(5, 0));
+	GLubyte* p;
 	for (int i = -2; i <= 2; i++)
 	{
 		for (int j = -2; j <= 2; j++)
 		{
-			GLubyte*p = GetDocument()->GetOriginalPixel(source.x+i, source.y+j);
+			
+			if (useUserGradient) {
+				p = GetDocument()->GetGradientImgPixel(source.x + i, source.y + j);
+			}
+			else {
+				p = GetDocument()->GetOriginalPixel(source.x + i, source.y + j); 
+			}
 			sourceMat[i+2][j+2] = 0.299 * p[0] + 0.587 * p[1] + 0.144 * p[2];
 		}
 	}

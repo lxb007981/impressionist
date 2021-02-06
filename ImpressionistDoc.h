@@ -22,6 +22,8 @@ public:
 
 	int		loadImage(char *iname);			// called by the UI to load image
 	int		loadDissolveImage(char* iname);
+	int		loadGradientImage(char* iname);
+
 	int		saveImage(char *iname);			// called by the UI to save image
 
 
@@ -30,6 +32,7 @@ public:
 	int		undo();
 	void	setBrushType(int type);			// called by the UI to set the brushType
 	void	setStrokeDirectionType(int type);			// called by the UI to set the brushType
+	void	SetUserGradient(bool flag);
 	int		getSize();						// get the UI size
 	int		getLineWidth();					// get the brush line width
 	int		getLineAngle();					// get the brush line angle
@@ -56,6 +59,8 @@ public:
 	unsigned char*	m_ucPainting;
 	unsigned char*	m_ucPaintingPrev;
 	unsigned char*	m_ucDissolvedImg;
+	unsigned char*	m_ucGradientImg;
+
 
 	// The current active brush.
 	ImpBrush*			m_pCurrentBrush;	
@@ -71,6 +76,7 @@ public:
 	// Get the color of the original picture at the specified point	
 	GLubyte* GetOriginalPixel( const Point p );  
 	GLubyte* GetDissolveImgPixel(int x, int y);
+	GLubyte* GetGradientImgPixel(int x, int y);
 
 private:
 	char			m_imageName[256];

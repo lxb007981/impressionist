@@ -265,6 +265,31 @@ void ImpressionistUI::cb_dissolve(Fl_Widget* o, void* v)
 	pUI->m_paintView->sendDissolveEvent();
 }
 
+void ImpressionistUI::cb_user_gradient_upload(Fl_Widget* o, void* v)
+{
+	ImpressionistDoc* pDoc = ((ImpressionistUI*)(o->user_data()))->getDocument();
+	unsigned char* data = nullptr;
+	char* bmpFile = fl_file_chooser("Open File?", "*.bmp", pDoc->getImageName());
+	if (bmpFile != NULL) {
+		pDoc->loadGradientImage(bmpFile);
+	}
+}
+
+void ImpressionistUI::cb_enableUserGradient(Fl_Widget* o, void* v)
+{
+	ImpressionistUI* pUI = ((ImpressionistUI*)(o->user_data()));
+	ImpressionistDoc* pDoc = pUI->getDocument();
+	if (pDoc->m_ucGradientImg == nullptr) {
+		fl_alert("You have not uploaded gradient image!");
+		pUI->m_UserGradientCheckButton->value(false);
+		return;
+	}
+	bool userGradient = bool(((Fl_Check_Button*)o)->value());
+	pDoc->SetUserGradient(userGradient);
+}
+
+
+
 //-----------------------------------------------------------
 // Brings up an about dialog box
 // Called by the UI when the about menu item is chosen
@@ -556,6 +581,7 @@ ImpressionistUI::ImpressionistUI() {
 	m_dAlpha = 1.00;
 	m_dDissolveRatio = 0.00;
 	m_bRandAutoPaintSize = false;
+
 	// brush dialog definition
 	m_brushDialog = new Fl_Window(400, 325, "Brush Dialog");
 		// Add a brush type choice to the dialog
@@ -634,10 +660,18 @@ ImpressionistUI::ImpressionistUI() {
 		m_EnableRandomizedAutoPaintSizeButton->user_data((void*)(this));
 		m_EnableRandomizedAutoPaintSizeButton->callback(cb_enableRandomizedAutoPaintSize);
 
-
 		m_AutoPaintButton = new Fl_Button(160, 200, 150, 25, "&Auto Paint");
 		m_AutoPaintButton->user_data((void*)(this));
 		m_AutoPaintButton->callback(cb_autoPaintEvent);
+
+		m_UploadUserGradientButton = new Fl_Button(10, 230, 160, 25, "&Upload Gradient Image");
+		m_UploadUserGradientButton->user_data((void*)(this));
+		m_UploadUserGradientButton->callback(cb_user_gradient_upload);
+
+		m_UserGradientCheckButton = new Fl_Check_Button(180, 230, 150, 25, "&Use Specific Gradient");
+		m_UserGradientCheckButton->user_data((void*)(this));
+		m_UserGradientCheckButton->callback(cb_enableUserGradient);
+
 
 
 	m_brushDialog->end();

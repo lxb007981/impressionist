@@ -46,6 +46,8 @@ public:
 	Fl_Button*          m_ClearCanvasButton;
 	Fl_Button*			m_AutoPaintButton;
 	Fl_Button*			m_EnableRandomizedAutoPaintSizeButton;
+	Fl_Button*			m_UserGradientCheckButton;
+	Fl_Button*			m_UploadUserGradientButton;
 	Fl_Button*			m_Swap;
 	Fl_Button*			m_DissolveButton;
 	Fl_Button*			m_DissolveUploadButton;
@@ -113,6 +115,8 @@ private:
 	static void cb_dissolveBox(Fl_Menu_* o, void* v);
 	static void cb_dissolve_upload(Fl_Widget* o, void* v);
 	static void cb_dissolve(Fl_Widget* o, void* v);
+	static void cb_enableUserGradient(Fl_Widget* o, void* v);
+	static void cb_user_gradient_upload(Fl_Widget* o, void* v);
 
 };
 

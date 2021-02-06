@@ -17,7 +17,8 @@ ImpBrush::ImpBrush(ImpressionistDoc*	pDoc,
 				   char*				name) :
 					m_pDoc(pDoc), 
 					m_pBrushName(name),
-					m_strokeDirectionType(STROKE_SLIDER_RIGHT_MOUSE)
+					m_nStrokeDirectionType(STROKE_SLIDER_RIGHT_MOUSE),
+					m_bUserGradient(false)
 {
 	rightStart = Point(0, 0);
 }
@@ -85,5 +86,10 @@ void ImpBrush::SetColor (const Point source)
 
 void ImpBrush::SetStrokeDirection(int type)
 {
-	m_strokeDirectionType = type;
+	m_nStrokeDirectionType = type;
+}
+
+void ImpBrush::SetUserGradient(bool flag)
+{
+	m_bUserGradient = flag;
 }

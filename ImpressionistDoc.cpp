@@ -27,13 +27,14 @@
 ImpressionistDoc::ImpressionistDoc() 
 {
 	// Set NULL image name as init. 
-	m_imageName[0]	='\0';	
+	m_imageName[0]		= '\0';	
 
-	m_nWidth		= -1;
-	m_ucBitmap		= NULL;
-	m_ucPainting = NULL;
-	m_ucPaintingPrev = NULL;
-
+	m_nWidth			= -1;
+	m_ucBitmap			= NULL;
+	m_ucPainting		= NULL;
+	m_ucPaintingPrev	= NULL;
+	m_ucDissolvedImg	= nullptr;
+	m_ucGradientImg		= nullptr;
 
 	// create one instance of each brush
 	ImpBrush::c_nBrushCount	= NUM_BRUSH_TYPE;
@@ -108,6 +109,12 @@ void ImpressionistDoc::setStrokeDirectionType(int type)
 {
 	m_pCurrentBrush->SetStrokeDirection(type);
 }
+
+void ImpressionistDoc::SetUserGradient(bool flag)
+{
+	m_pCurrentBrush->SetUserGradient(flag);
+}
+
 
 //---------------------------------------------------------
 // Returns the size of the brush.
@@ -192,7 +199,20 @@ int ImpressionistDoc::loadDissolveImage(char* iname)
 		fl_alert("Can't load bitmap file");
 		return 0;
 	}
+}
 
+int ImpressionistDoc::loadGradientImage(char* iname)
+{
+	int width, height;
+	if ((m_ucGradientImg = readBMP(iname, width, height)) == NULL)
+	{
+		fl_alert("Can't load bitmap file");
+		return 0;
+	}
+	if (width != m_nWidth || height != m_nHeight) {
+		fl_alert("The size of the gradient image must match that of the original image!");
+		return 0;
+	}
 }
 
 
@@ -290,4 +310,18 @@ GLubyte* ImpressionistDoc::GetDissolveImgPixel(int x, int y)
 		y = m_nDissolveHeight - 1;
 
 	return (GLubyte*)(m_ucDissolvedImg + 3 * (y * m_nDissolveWidth + x));
+}
+GLubyte* ImpressionistDoc::GetGradientImgPixel(int x, int y)
+{
+	if (x < 0)
+		x = 0;
+	else if (x >= m_nWidth)
+		x = m_nWidth - 1;
+
+	if (y < 0)
+		y = 0;
+	else if (y >= m_nHeight)
+		y = m_nHeight - 1;
+
+	return (GLubyte*)(m_ucGradientImg + 3 * (y * m_nWidth + x));
 }

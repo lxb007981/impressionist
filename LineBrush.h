@@ -22,7 +22,7 @@ public:
 	char* BrushName(void);
 private:
 	Point lastCursor;
-	double computeGradAngle(const Point source);
+	double computeGradAngle(const Point source, bool useUserGradient);
 };
 
 #endif
