@@ -21,6 +21,7 @@ public:
 	void	setUI(ImpressionistUI* ui);		// Assign the UI to use
 
 	int		loadImage(char *iname);			// called by the UI to load image
+	int		loadDissolveImage(char* iname);
 	int		saveImage(char *iname);			// called by the UI to save image
 
 
@@ -35,6 +36,9 @@ public:
 	double	getAlpha();
 	void	setSize(int size);				// set the UI size
 	char*	getImageName();					// get the current image name
+	unsigned char* getDissolveImage();
+	int		getDissolveWidth();
+	int		getDissolveHeight();
 	void    swap();                          //swap 
 
 // Attributes
@@ -45,11 +49,13 @@ public:
 	// Dimensions of the paint window.
 	int				m_nPaintWidth, 
 					m_nPaintHeight;	
+	int				m_nDissolveWidth,
+					m_nDissolveHeight;
 	// Bitmaps for original image and painting.
 	unsigned char*	m_ucBitmap;
 	unsigned char*	m_ucPainting;
 	unsigned char*	m_ucPaintingPrev;
-
+	unsigned char*	m_ucDissolvedImg;
 
 	// The current active brush.
 	ImpBrush*			m_pCurrentBrush;	
@@ -64,7 +70,7 @@ public:
 	GLubyte* GetOriginalPixel( int x, int y );   
 	// Get the color of the original picture at the specified point	
 	GLubyte* GetOriginalPixel( const Point p );  
-
+	GLubyte* GetDissolveImgPixel(int x, int y);
 
 private:
 	char			m_imageName[256];

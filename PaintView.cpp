@@ -18,6 +18,9 @@
 #define RIGHT_MOUSE_DRAG	5
 #define RIGHT_MOUSE_UP		6
 #define AUTO_PAINT			7
+#define DISSOLVE			8
+
+
 
 #ifndef WIN32
 #define min(a, b)	( ( (a)<(b) ) ? (a) : (b) )
@@ -133,10 +136,18 @@ void PaintView::draw()
 			m_pDoc->m_pCurrentBrush->RightMouseEnd(source, target);
 			break;
 		case AUTO_PAINT:
+			m_pDoc->updatePrev();
 			autoPaint(m_pDoc->m_pUI->getRandAutoSize());
 			SaveCurrentContent();
 			RestoreContent();
 			break;
+		case DISSOLVE:
+			m_pDoc->updatePrev();
+			dissolve(m_pDoc->m_pUI->getDissolveRatio(), m_pDoc->getDissolveImage(), m_pDoc->getDissolveWidth(), m_pDoc->getDissolveHeight());
+			SaveCurrentContent();
+			RestoreContent();
+			break;
+
 		default:
 			printf("Unknown event!!\n");		
 			break;
@@ -308,6 +319,42 @@ void PaintView::autoPaint(bool rand)
 	}
 }
 
+void PaintView::dissolve(double dissolveRatio, unsigned char* dissolvedImg, int dissolveWidth, int dissolgeHeight)
+{
+	int paintWidth = dissolveWidth < m_nWindowWidth ? dissolveWidth : m_nWindowWidth;
+	int paintHeight = dissolgeHeight < m_nWindowHeight ? dissolgeHeight : m_nWindowHeight;
+	int size = 1;
+	glPointSize(size);
+	for (int i = 0; i < m_nWindowWidth; i += size)
+	{
+		for (int j = 0; j < m_nWindowHeight; j += size)
+		{
+			glBegin(GL_POINTS);
+			GLubyte color[4];
+			GLubyte alpha = 255;
+			memcpy(color, m_pDoc->GetOriginalPixel(i, j), 3);
+			memcpy(color + 3, &alpha, 1);
+			glColor4ubv(color);
+			glVertex2d(i, j);
+			glEnd();
+		}
+	}
+	for (int i = 0; i < paintWidth; i += size)
+	{
+		for (int j = 0; j < paintHeight; j += size)
+		{
+			glBegin(GL_POINTS);
+			GLubyte color[4];
+			GLubyte alpha = dissolveRatio * 255;
+			memcpy(color, m_pDoc->GetDissolveImgPixel(i,j), 3);
+			memcpy(color + 3, &alpha, 1);
+			glColor4ubv(color);
+			glVertex2d(i, j);
+			glEnd();
+		}
+	}
+}
+
 void PaintView::SaveCurrentContent()
 {
 	// Tell openGL to read from the front buffer when capturing
@@ -349,5 +396,12 @@ void PaintView::sendAutoPaintEvent()
 {
 	isAnEvent = 1;
 	eventToDo = AUTO_PAINT;
+	redraw();
+}
+
+void PaintView::sendDissolveEvent()
+{
+	isAnEvent = 1;
+	eventToDo = DISSOLVE;
 	redraw();
 }

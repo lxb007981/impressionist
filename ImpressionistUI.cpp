@@ -241,6 +241,30 @@ void ImpressionistUI::cb_swap(Fl_Menu_* o, void* v)
 	pDoc->swap();
 }
 
+void ImpressionistUI::cb_dissolveBox(Fl_Menu_* o, void* v)
+{
+	whoami(o)->m_DissolveDialog->show();
+}
+
+void ImpressionistUI::cb_dissolve_upload(Fl_Widget* o, void* v)
+{
+	ImpressionistDoc* pDoc = ((ImpressionistUI*)(o->user_data()))->getDocument();
+	unsigned char* data = nullptr;
+	int	width = 0, height = 0;
+
+	char* bmpFile = fl_file_chooser("Open File?", "*.bmp", pDoc->getImageName());
+	if (bmpFile != NULL) {
+		pDoc->loadDissolveImage(bmpFile);
+	}
+}
+
+void ImpressionistUI::cb_dissolve(Fl_Widget* o, void* v)
+{
+	ImpressionistUI* pUI = ((ImpressionistUI*)(o->user_data()));
+	ImpressionistDoc* pDoc = pUI->getDocument();
+	pUI->m_paintView->sendDissolveEvent();
+}
+
 //-----------------------------------------------------------
 // Brings up an about dialog box
 // Called by the UI when the about menu item is chosen
@@ -288,7 +312,7 @@ void ImpressionistUI::cb_strokeDirectionChoice(Fl_Widget* o, void* v)
 
 void ImpressionistUI::cb_enableRandomizedAutoPaintSize(Fl_Widget* o, void* v)
 {
-	((ImpressionistUI*)(o->user_data()))->m_randAutoPaintSize = bool(((Fl_Check_Button*)o)->value());
+	((ImpressionistUI*)(o->user_data()))->m_bRandAutoPaintSize = bool(((Fl_Check_Button*)o)->value());
 }
 
 //------------------------------------------------------------
@@ -329,7 +353,11 @@ void ImpressionistUI::cb_lineAngleSlides(Fl_Widget* o, void* v)
 
 void ImpressionistUI::cb_alphaSlides(Fl_Widget* o, void* v)
 {
-	((ImpressionistUI*)(o->user_data()))->m_nAlpha = double(((Fl_Slider*)o)->value());
+	((ImpressionistUI*)(o->user_data()))->m_dAlpha = double(((Fl_Slider*)o)->value());
+}
+void ImpressionistUI::cb_dissolveRatioSlides(Fl_Widget* o, void* v)
+{
+	((ImpressionistUI*)(o->user_data()))->m_dDissolveRatio = double(((Fl_Slider*)o)->value());
 }
 
 
@@ -393,12 +421,17 @@ int ImpressionistUI::getLineAngle()
 
 double ImpressionistUI::getAlpha()
 {
-	return m_nAlpha;
+	return m_dAlpha;
+}
+
+double ImpressionistUI::getDissolveRatio()
+{
+	return m_dDissolveRatio;
 }
 
 bool ImpressionistUI::getRandAutoSize()
 {
-	return m_randAutoPaintSize;
+	return m_bRandAutoPaintSize;
 }
 
 //-------------------------------------------------
@@ -430,12 +463,18 @@ void ImpressionistUI::setLineAngle(int lineAngle)
 
 void ImpressionistUI::setAlpha(double alpha)
 {
-	m_nAlpha = alpha;
+	m_dAlpha = alpha;
 
-	if (m_nAlpha <= 1.00)
-		m_AlphaSlider->value(m_nAlpha);
+	if (m_dAlpha <= 1.00)
+		m_AlphaSlider->value(m_dAlpha);
 }
+void ImpressionistUI::setDissolveRatio(double ratio)
+{
+	m_dDissolveRatio = ratio;
 
+	if (m_dDissolveRatio <= 1.00)
+		m_DissolveRatioSlider->value(ratio);
+}
 // Main menu definition
 Fl_Menu_Item ImpressionistUI::menuitems[] = {
 	{ "&File",		0, 0, 0, FL_SUBMENU },
@@ -452,7 +491,7 @@ Fl_Menu_Item ImpressionistUI::menuitems[] = {
 	{ "&Utils",		0, 0, 0, FL_SUBMENU },
 		{ "&Undo",			FL_ALT + 'u', (Fl_Callback*)ImpressionistUI::cb_undo },
 		{ "&Swap",			FL_ALT + 's', (Fl_Callback*)ImpressionistUI::cb_swap },
-
+		{ "&Dissolve...",	FL_ALT + 'd', (Fl_Callback*)ImpressionistUI::cb_dissolveBox },
 		{ 0 },
 
 	{ 0 }
@@ -514,8 +553,9 @@ ImpressionistUI::ImpressionistUI() {
 	m_nSize = 10;
 	m_nLineWidth = 1;
 	m_nLineAngle = 0;
-	m_nAlpha = 1.00;
-	m_randAutoPaintSize = false;
+	m_dAlpha = 1.00;
+	m_dDissolveRatio = 0.00;
+	m_bRandAutoPaintSize = false;
 	// brush dialog definition
 	m_brushDialog = new Fl_Window(400, 325, "Brush Dialog");
 		// Add a brush type choice to the dialog
@@ -584,13 +624,13 @@ ImpressionistUI::ImpressionistUI() {
 		m_AlphaSlider->minimum(0.00);
 		m_AlphaSlider->maximum(1.00);
 		m_AlphaSlider->step(0.01);
-		m_AlphaSlider->value(m_nAlpha);
+		m_AlphaSlider->value(m_dAlpha);
 		m_AlphaSlider->align(FL_ALIGN_RIGHT);
 		m_AlphaSlider->callback(cb_alphaSlides);
 
 
 		m_EnableRandomizedAutoPaintSizeButton = new Fl_Check_Button(10, 200, 150, 25, "Random Size");
-		m_EnableRandomizedAutoPaintSizeButton->value(m_randAutoPaintSize);
+		m_EnableRandomizedAutoPaintSizeButton->value(m_bRandAutoPaintSize);
 		m_EnableRandomizedAutoPaintSizeButton->user_data((void*)(this));
 		m_EnableRandomizedAutoPaintSizeButton->callback(cb_enableRandomizedAutoPaintSize);
 
@@ -600,10 +640,28 @@ ImpressionistUI::ImpressionistUI() {
 		m_AutoPaintButton->callback(cb_autoPaintEvent);
 
 
+	m_brushDialog->end();
 
 
+	m_DissolveDialog = new Fl_Window(430, 325, "Dissolve Dialog");
+		m_DissolveRatioSlider = new Fl_Value_Slider(10, 40, 300, 20, "Dissolve Ratio");
+		m_DissolveRatioSlider->user_data((void*)(this));	// record self to be used by static callback functions
+		m_DissolveRatioSlider->type(FL_HOR_NICE_SLIDER);
+		m_DissolveRatioSlider->labelfont(FL_COURIER);
+		m_DissolveRatioSlider->labelsize(12);
+		m_DissolveRatioSlider->minimum(0.00);
+		m_DissolveRatioSlider->maximum(1.00);
+		m_DissolveRatioSlider->step(0.01);
+		m_DissolveRatioSlider->value(m_dDissolveRatio);
+		m_DissolveRatioSlider->align(FL_ALIGN_RIGHT);
+		m_DissolveRatioSlider->callback(cb_dissolveRatioSlides);
 
+		m_DissolveUploadButton = new Fl_Button(10, 10, 150, 25, "&Upload an image");
+		m_DissolveUploadButton->user_data((void*)(this));
+		m_DissolveUploadButton->callback(cb_dissolve_upload);
 
-		m_brushDialog->end();
-
+		m_DissolveButton = new Fl_Button(240, 10, 150, 25, "&Dissolve");
+		m_DissolveButton->user_data((void*)(this));
+		m_DissolveButton->callback(cb_dissolve);
+	m_DissolveDialog->end();
 }

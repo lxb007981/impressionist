@@ -29,10 +29,12 @@ public:
 	
 	void resizeWindow(int width, int height);
 	void autoPaint(bool rand);
+	void dissolve(double dissolveRatio, unsigned char* dissolvedImg, int dissolveWidth, int dissolgeHeight);
 	void SaveCurrentContent();
 
 	void RestoreContent();
 	void sendAutoPaintEvent();
+	void sendDissolveEvent();
 	ImpressionistDoc *m_pDoc;
 
 private:

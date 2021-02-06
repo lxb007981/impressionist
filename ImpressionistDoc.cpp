@@ -79,6 +79,21 @@ char* ImpressionistDoc::getImageName()
 	return m_imageName;
 }
 
+unsigned char* ImpressionistDoc::getDissolveImage()
+{
+	return m_ucDissolvedImg;
+}
+
+int ImpressionistDoc::getDissolveWidth()
+{
+	return m_nDissolveWidth;
+}
+
+int ImpressionistDoc::getDissolveHeight()
+{
+	return m_nDissolveHeight;
+}
+
 
 //---------------------------------------------------------
 // Called by the UI when the user changes the brush type.
@@ -170,6 +185,16 @@ int ImpressionistDoc::loadImage(char *iname)
 	return 1;
 }
 
+int ImpressionistDoc::loadDissolveImage(char* iname)
+{
+	if ((m_ucDissolvedImg = readBMP(iname, m_nDissolveWidth, m_nDissolveHeight)) == NULL)
+	{
+		fl_alert("Can't load bitmap file");
+		return 0;
+	}
+
+}
+
 
 //----------------------------------------------------------------
 // Save the specified image
@@ -215,6 +240,7 @@ void ImpressionistDoc::swap()
 	m_pUI->m_paintView->refresh();
 	m_pUI->m_origView->refresh();
 }
+
 void ImpressionistDoc::updatePrev() {
 	memcpy(m_ucPaintingPrev, m_ucPainting, m_nPaintWidth * m_nPaintHeight * 3);
 }
@@ -251,3 +277,17 @@ GLubyte* ImpressionistDoc::GetOriginalPixel( const Point p )
 	return GetOriginalPixel( p.x, p.y );
 }
 
+GLubyte* ImpressionistDoc::GetDissolveImgPixel(int x, int y)
+{
+	if (x < 0)
+		x = 0;
+	else if (x >= m_nDissolveWidth)
+		x = m_nDissolveWidth - 1;
+
+	if (y < 0)
+		y = 0;
+	else if (y >= m_nDissolveHeight)
+		y = m_nDissolveHeight - 1;
+
+	return (GLubyte*)(m_ucDissolvedImg + 3 * (y * m_nDissolveWidth + x));
+}

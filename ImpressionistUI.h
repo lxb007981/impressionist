@@ -35,16 +35,22 @@ public:
 
 // for brush dialog
 	Fl_Window*			m_brushDialog;
+	Fl_Window*			m_DissolveDialog;
 	Fl_Choice*			m_BrushTypeChoice;
 	Fl_Choice*			m_StrokeDirectionChoice;
 	Fl_Slider*			m_BrushSizeSlider;
 	Fl_Slider*			m_LineWidthSlider;
 	Fl_Slider*			m_LineAngleSlider;
 	Fl_Slider*			m_AlphaSlider;
+	Fl_Slider*			m_DissolveRatioSlider;
 	Fl_Button*          m_ClearCanvasButton;
 	Fl_Button*			m_AutoPaintButton;
 	Fl_Button*			m_EnableRandomizedAutoPaintSizeButton;
 	Fl_Button*			m_Swap;
+	Fl_Button*			m_DissolveButton;
+	Fl_Button*			m_DissolveUploadButton;
+
+
 	// Member functions
 	void				setDocument(ImpressionistDoc* doc);
 	ImpressionistDoc*	getDocument();
@@ -58,11 +64,13 @@ public:
 	int					getLineWidth();
 	int					getLineAngle();
 	double				getAlpha();
+	double				getDissolveRatio();
 	bool				getRandAutoSize();
 	void				setSize(int size);
 	void				setLineWidth(int lineWidth);
 	void				setLineAngle(int lineAngle);
 	void				setAlpha(double alpha);
+	void				setDissolveRatio(double ratio);
 
 private:
 	ImpressionistDoc*	m_pDoc;		// pointer to document to communicate with the document
@@ -71,8 +79,10 @@ private:
 	int		m_nSize;
 	int		m_nLineWidth;
 	int		m_nLineAngle;
-	double	m_nAlpha;
-	bool	m_randAutoPaintSize;
+	double	m_dAlpha;
+	double	m_dDissolveRatio;
+	bool	m_bRandAutoPaintSize;
+
 	// Static class members
 	static Fl_Menu_Item		menuitems[];
 	static Fl_Menu_Item		brushTypeMenu[NUM_BRUSH_TYPE + 1];
@@ -96,9 +106,14 @@ private:
 	static void cb_lineWidthSlides(Fl_Widget* o, void* v);
 	static void cb_lineAngleSlides(Fl_Widget* o, void* v);
 	static void cb_alphaSlides(Fl_Widget* o, void* v);
+	static void cb_dissolveRatioSlides(Fl_Widget* o, void* v);
 	static void cb_strokeDirectionChoice(Fl_Widget* o, void* v);
 	static void cb_enableRandomizedAutoPaintSize(Fl_Widget* o, void* v);
 	static void cb_swap(Fl_Menu_* o, void* v);
+	static void cb_dissolveBox(Fl_Menu_* o, void* v);
+	static void cb_dissolve_upload(Fl_Widget* o, void* v);
+	static void cb_dissolve(Fl_Widget* o, void* v);
+
 };
 
 #endif
