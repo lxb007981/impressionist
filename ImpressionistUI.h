@@ -52,6 +52,7 @@ public:
 	Fl_Button*			m_EnableRandomizedAutoPaintSizeButton;
 	Fl_Button*			m_UserGradientCheckButton;
 	Fl_Button*			m_UploadUserGradientButton;
+	Fl_Button*			m_UploadAlphaImgButton;
 	Fl_Button*			m_Swap;
 	Fl_Button*			m_DissolveButton;
 	Fl_Button*			m_DissolveUploadButton;
@@ -135,6 +136,9 @@ private:
 	static void cb_dissolve(Fl_Widget* o, void* v);
 	static void cb_enableUserGradient(Fl_Widget* o, void* v);
 	static void cb_user_gradient_upload(Fl_Widget* o, void* v);
+	static void cb_user_alpha_upload(Fl_Widget* o, void* v);
+
+	
 	static void cb_rgb_do(Fl_Widget* o, void* v);
 
 };

@@ -286,6 +286,16 @@ void ImpressionistUI::cb_user_gradient_upload(Fl_Widget* o, void* v)
 	}
 }
 
+void ImpressionistUI::cb_user_alpha_upload(Fl_Widget* o, void* v)
+{
+	ImpressionistDoc* pDoc = ((ImpressionistUI*)(o->user_data()))->getDocument();
+	unsigned char* data = nullptr;
+	char* bmpFile = fl_file_chooser("Open File?", "*.bmp", pDoc->getImageName());
+	if (bmpFile != NULL) {
+		pDoc->loadAlphaImg(bmpFile);
+	}
+}
+
 void ImpressionistUI::cb_enableUserGradient(Fl_Widget* o, void* v)
 {
 	ImpressionistUI* pUI = ((ImpressionistUI*)(o->user_data()));
@@ -579,7 +589,8 @@ Fl_Menu_Item ImpressionistUI::brushTypeMenu[NUM_BRUSH_TYPE+1] = {
   {"Scattered Circles",	FL_ALT+'d', (Fl_Callback*)ImpressionistUI::cb_brushChoice, (void*)BRUSH_SCATTERED_CIRCLES},
   {"Blur",				FL_ALT+'b', (Fl_Callback*)ImpressionistUI::cb_brushChoice, (void*)BRUSH_BLUR},
   {"Sharpen",			FL_ALT+'s', (Fl_Callback*)ImpressionistUI::cb_brushChoice, (void*)BRUSH_SHARPEN},
-  {0}
+  {"Alpha Mapped",		FL_ALT+'a', (Fl_Callback*)ImpressionistUI::cb_brushChoice, (void*)BRUSH_ALPHA},
+	{0}
 };
 
 // Stroke direction choice menu definition
@@ -722,6 +733,10 @@ ImpressionistUI::ImpressionistUI() {
 		m_UserGradientCheckButton->user_data((void*)(this));
 		m_UserGradientCheckButton->callback(cb_enableUserGradient);
 
+		
+		m_UploadAlphaImgButton = new Fl_Button(10, 260, 160, 25, "&Upload Alpha Image");
+		m_UploadAlphaImgButton->user_data((void*)(this));
+		m_UploadAlphaImgButton->callback(cb_user_alpha_upload);
 
 
 	m_brushDialog->end();

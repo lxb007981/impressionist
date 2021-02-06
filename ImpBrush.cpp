@@ -71,17 +71,13 @@ void ImpBrush::RightMouseEnd(const Point source, const Point target)
 //----------------------------------------------------
 void ImpBrush::SetColor (const Point source)
 {
-	
 	ImpressionistDoc* pDoc = GetDocument();
-
-
 	GLubyte color[4];
 	double alphaPct = pDoc->getAlpha();
 	GLubyte alpha = alphaPct * 255;
 	memcpy(color, pDoc->GetOriginalPixel(source), 3);
 	memcpy(color+3, &alpha, 1);
 	glColor4ubv( color );
-
 }
 
 void ImpBrush::SetStrokeDirection(int type)

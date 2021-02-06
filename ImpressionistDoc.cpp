@@ -21,6 +21,7 @@
 #include "LineBrush.h"
 #include "BlurBrush.h"
 #include "SharpenBrush.h"
+#include "AlphaBrush.h"
 
 #define DESTROY(p)	{  if ((p)!=NULL) {delete [] p; p=NULL; } }
 
@@ -35,6 +36,8 @@ ImpressionistDoc::ImpressionistDoc()
 	m_ucPaintingPrev	= NULL;
 	m_ucDissolvedImg	= nullptr;
 	m_ucGradientImg		= nullptr;
+	m_ucAlphaImg		= nullptr;
+
 
 	// create one instance of each brush
 	ImpBrush::c_nBrushCount	= NUM_BRUSH_TYPE;
@@ -57,7 +60,8 @@ ImpressionistDoc::ImpressionistDoc()
 		= new BlurBrush(this, "Blur");
 	ImpBrush::c_pBrushes[BRUSH_SHARPEN]
 		= new SharpenBrush(this, "Sharpen");
-
+	ImpBrush::c_pBrushes[BRUSH_ALPHA]
+		= new AlphaBrush(this, "Alpha");
 	// make one of the brushes current
 	m_pCurrentBrush	= ImpBrush::c_pBrushes[0];
 
@@ -215,6 +219,15 @@ int ImpressionistDoc::loadGradientImage(char* iname)
 	}
 }
 
+int ImpressionistDoc::loadAlphaImg(char* iname)
+{
+	if ((m_ucAlphaImg = readBMP(iname, m_nAlphaWidth, m_nAlphaHeight)) == NULL)
+	{
+		fl_alert("Can't load bitmap file");
+		return 0;
+	}
+}
+
 
 //----------------------------------------------------------------
 // Save the specified image
@@ -339,4 +352,18 @@ GLubyte* ImpressionistDoc::GetGradientImgPixel(int x, int y)
 		y = m_nHeight - 1;
 
 	return (GLubyte*)(m_ucGradientImg + 3 * (y * m_nWidth + x));
+}
+GLubyte* ImpressionistDoc::GetAlphaPixel(int x, int y)
+{
+	if (x < 0)
+		x = 0;
+	else if (x >=m_nAlphaWidth)
+		x = m_nAlphaWidth - 1;
+
+	if (y < 0)
+		y = 0;
+	else if (y >= m_nAlphaHeight)
+		y = m_nAlphaHeight - 1;
+
+	return (GLubyte*)(m_ucAlphaImg + 3 * (y * m_nAlphaWidth + x));
 }
