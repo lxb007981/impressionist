@@ -51,6 +51,7 @@ public:
 	Fl_Slider*			m_BlueSlider;
 	Fl_Slider*			m_DissolveRatioSlider;
 	Fl_Button*          m_ClearCanvasButton;
+	Fl_Slider*			m_AutoPaintSpaceSlider;
 	Fl_Button*			m_AutoPaintButton;
 	Fl_Check_Button*			m_EnableRandomizedAutoPaintSizeButton;
 	Fl_Check_Button*			m_UserGradientCheckButton;
@@ -87,6 +88,7 @@ public:
 	double				getGreen();
 	double				getBlue();
 	double				getDissolveRatio();
+	int					getAutoPaintSpace();
 	bool				getRandAutoSize();
 	bool				getEnableNormalizedKernel();
 	const std::vector<std::vector<double>>&	getUserKernelMat();
@@ -108,6 +110,7 @@ private:
 	double	m_dGreen;
 	double	m_dBlue;
 	double	m_dDissolveRatio;
+	int		m_nAutoPaintSpace;
 	bool	m_bRandAutoPaintSize;
 	bool	m_bNormalizedKernel;
 	char*	m_ConvKernel;
@@ -132,6 +135,7 @@ private:
 	static void	cb_brushChoice(Fl_Widget* o, void* v);
 	static void	cb_clear_canvas_button(Fl_Widget* o, void* v);
 	static void cb_autoPaintEvent(Fl_Widget* o, void* v);
+	static void cb_autoPaintSpaceSlides(Fl_Widget* o, void* v);
 	static void	cb_sizeSlides(Fl_Widget* o, void* v);
 	static void cb_lineWidthSlides(Fl_Widget* o, void* v);
 	static void cb_lineAngleSlides(Fl_Widget* o, void* v);

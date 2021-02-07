@@ -468,6 +468,10 @@ void ImpressionistUI::cb_autoPaintEvent(Fl_Widget* o, void* v)
 	ImpressionistUI* pUI = ((ImpressionistUI*)(o->user_data()));
 	pUI->m_paintView->sendAutoPaintEvent();
 }
+void ImpressionistUI::cb_autoPaintSpaceSlides(Fl_Widget* o, void* v)
+{
+	((ImpressionistUI*)(o->user_data()))->m_nAutoPaintSpace = int(((Fl_Slider*)o)->value());
+}
 //-----------------------------------------------------------
 // Updates the brush size to use from the value of the size
 // slider
@@ -615,6 +619,11 @@ double ImpressionistUI::getBlue ()
 double ImpressionistUI::getDissolveRatio()
 {
 	return m_dDissolveRatio;
+}
+
+int ImpressionistUI::getAutoPaintSpace()
+{
+	return m_nAutoPaintSpace;
 }
 
 bool ImpressionistUI::getRandAutoSize()
@@ -778,6 +787,7 @@ ImpressionistUI::ImpressionistUI() {
 	m_dGreen = 0.00;
 	m_dBlue = 0.00;
 	m_bRandAutoPaintSize = false;
+	m_nAutoPaintSpace = 1;
 	m_bNormalizedKernel = false;
 	m_ConvKernel = new char[1000];
 	memset(m_ConvKernel, 0, 1000);
@@ -856,13 +866,24 @@ ImpressionistUI::ImpressionistUI() {
 		m_AlphaSlider->align(FL_ALIGN_RIGHT);
 		m_AlphaSlider->callback(cb_alphaSlides);
 
+		m_AutoPaintSpaceSlider = new Fl_Value_Slider(60, 200, 120, 20, "Spacing");
+		m_AutoPaintSpaceSlider->user_data((void*)(this));	// record self to be used by static callback functions
+		m_AutoPaintSpaceSlider->type(FL_HOR_NICE_SLIDER);
+		m_AutoPaintSpaceSlider->labelfont(FL_COURIER);
+		m_AutoPaintSpaceSlider->labelsize(12);
+		m_AutoPaintSpaceSlider->minimum(1);
+		m_AutoPaintSpaceSlider->maximum(16);
+		m_AutoPaintSpaceSlider->step(1);
+		m_AutoPaintSpaceSlider->value(m_nAutoPaintSpace);
+		m_AutoPaintSpaceSlider->align(FL_ALIGN_LEFT);
+		m_AutoPaintSpaceSlider->callback(cb_autoPaintSpaceSlides);
 
-		m_EnableRandomizedAutoPaintSizeButton = new Fl_Check_Button(10, 200, 150, 25, "Random Size");
+		m_EnableRandomizedAutoPaintSizeButton = new Fl_Check_Button(195, 200, 150, 25, "Random Size");
 		m_EnableRandomizedAutoPaintSizeButton->value(m_bRandAutoPaintSize);
 		m_EnableRandomizedAutoPaintSizeButton->user_data((void*)(this));
 		m_EnableRandomizedAutoPaintSizeButton->callback(cb_enableRandomizedAutoPaintSize);
 
-		m_AutoPaintButton = new Fl_Button(160, 200, 150, 25, "&Auto Paint");
+		m_AutoPaintButton = new Fl_Button(310, 200, 80, 25, "&Auto Paint");
 		m_AutoPaintButton->user_data((void*)(this));
 		m_AutoPaintButton->callback(cb_autoPaintEvent);
 

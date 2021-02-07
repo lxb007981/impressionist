@@ -28,7 +28,7 @@ public:
 	void refresh();
 	
 	void resizeWindow(int width, int height);
-	void autoPaint(bool rand);
+	void autoPaint(bool rand, int spacing);
 	void dissolve(double dissolveRatio, unsigned char* dissolvedImg, int dissolveWidth, int dissolgeHeight);
 	void applyKernel(bool normalizedKernel, const std::vector<std::vector<double>>&kernel);
 	void pixelFilter(std::vector<std::vector<double>>& mat);

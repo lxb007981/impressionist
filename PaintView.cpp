@@ -139,7 +139,7 @@ void PaintView::draw()
 			break;
 		case AUTO_PAINT:
 			m_pDoc->updatePrev();
-			autoPaint(m_pDoc->m_pUI->getRandAutoSize());
+			autoPaint(m_pDoc->m_pUI->getRandAutoSize(), m_pDoc->m_pUI->getAutoPaintSpace());
 			SaveCurrentContent();
 			RestoreContent();
 			break;
@@ -282,7 +282,7 @@ void PaintView::rgbDo(double red, double green, double blue)
 
 
 }
-void PaintView::autoPaint(bool rand)
+void PaintView::autoPaint(bool rand, int spacing)
 {
 	ImpBrush* brush = m_pDoc->m_pCurrentBrush;
 	int size = m_pDoc->getSize();
@@ -298,20 +298,20 @@ void PaintView::autoPaint(bool rand)
 	}
 	if (!rand)
 	{
-		for (int i = 0; i < m_nWindowWidth; i += size)
+		for (int i = 0; i < m_nWindowWidth; i += spacing)
 		{
-			for (int j = 0; j < m_nWindowHeight; j += size)
+			for (int j = 0; j < m_nWindowHeight; j += spacing)
 			{
 				Point p(i, j);
 				brush->BrushBegin(p, p);
 			}
 		}
-		for (int i = 0; i < m_nWindowWidth; i += size)
+		for (int i = 0; i < m_nWindowWidth; i += spacing)
 		{
 			Point p(i, m_nWindowHeight - 1);
 			brush->BrushBegin(p, p);
 		}
-		for (int i = 0; i < m_nWindowHeight; i += size)
+		for (int i = 0; i < m_nWindowHeight; i += spacing)
 		{
 			Point p(m_nWindowWidth - 1, i);
 			brush->BrushBegin(p, p);
@@ -322,9 +322,9 @@ void PaintView::autoPaint(bool rand)
 		paintList.reserve((m_nWindowWidth + 1) * (m_nWindowHeight + 1) / size / size);
 		srand(time(NULL));
 		int x, y;
-		for (int i = 0; i < m_nWindowWidth; i += size)
+		for (int i = 0; i < m_nWindowWidth; i += spacing)
 		{
-			for (int j = 0; j < m_nWindowHeight; j += size)
+			for (int j = 0; j < m_nWindowHeight; j += spacing)
 			{
 				x = i + std::rand() % 30 - 15;
 				y = j + std::rand() % 30 - 15;
@@ -333,11 +333,11 @@ void PaintView::autoPaint(bool rand)
 				paintList.emplace_back(x, y);
 			}
 		}
-		for (int i = 0; i < m_nWindowWidth; i += size)
+		for (int i = 0; i < m_nWindowWidth; i += spacing)
 		{
 			paintList.emplace_back(i, m_nWindowHeight - 1);
 		}
-		for (int i = 0; i < m_nWindowHeight; i += size)
+		for (int i = 0; i < m_nWindowHeight; i += spacing)
 		{
 			paintList.emplace_back(m_nWindowWidth - 1, i);
 		}
