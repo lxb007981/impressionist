@@ -22,6 +22,7 @@
 #include "BlurBrush.h"
 #include "SharpenBrush.h"
 #include "AlphaBrush.h"
+#include "WarpBrush.h"
 
 #define DESTROY(p)	{  if ((p)!=NULL) {delete [] p; p=NULL; } }
 
@@ -65,6 +66,9 @@ ImpressionistDoc::ImpressionistDoc()
 		= new SharpenBrush(this, "Sharpen");
 	ImpBrush::c_pBrushes[BRUSH_ALPHA]
 		= new AlphaBrush(this, "Alpha");
+	ImpBrush::c_pBrushes[BRUSH_WARP]
+		= new WarpBrush(this, "Warp");
+
 	// make one of the brushes current
 	m_pCurrentBrush	= ImpBrush::c_pBrushes[0];
 
@@ -132,9 +136,6 @@ void ImpressionistDoc::detectEdge(int threshold)
 	if (!m_ucEdgeImg) {
 		m_ucEdgeImg = new GLubyte[3 * m_nHeight * m_nWidth];
 	}
-	else {
-		memset(m_ucEdgeImg, 0, 3 * m_nHeight * m_nWidth);
-	}
 	std::vector<std::vector<double>>&& gaussian = ConvolutionUtils::getGaussian(5);
 	std::vector<std::vector<double>>sobelX{ {-1,0,1},{-2,0,2},{-1,0,1} };
 	std::vector<std::vector<double>>sobelY{ {1,2,1},{0,0,0},{-1,-2,-1} };
@@ -144,6 +145,7 @@ void ImpressionistDoc::detectEdge(int threshold)
 	{
 		for (size_t j = 0; j < m_nHeight; j++)
 		{
+			
 			p = (GLubyte*)(m_ucBitmap + 3 * (j * m_nWidth + i));
 			sourceMat[i][j] = 0.2989 * p[0] + 0.5870 * p[1] + 0.1140 * p[2];
 		}
@@ -218,14 +220,14 @@ int ImpressionistDoc::loadImage(char *iname)
 	m_pixelarray = new unsigned char[width * height * sizeof(unsigned char)*3];
 
 	// release old storage
-	if ( m_ucBitmap )		delete[] m_ucBitmap;
-	if ( m_ucPainting )		delete[] m_ucPainting;
-	if (m_ucPaintingPrev)	delete[] m_ucPaintingPrev;
-	if (m_ucDissolvedImg)	delete[] m_ucDissolvedImg;
-	if (m_ucGradientImg)	delete[] m_ucGradientImg;
-	if (m_ucEdgeImg)		delete[] m_ucEdgeImg;
-	if (m_ucAlphaImg)		delete[] m_ucAlphaImg;
-	
+	DESTROY(m_ucBitmap);
+	DESTROY(m_ucPainting);
+	DESTROY(m_ucPaintingPrev);
+	DESTROY(m_ucDissolvedImg);
+	DESTROY(m_ucGradientImg);
+	DESTROY(m_ucEdgeImg);
+	DESTROY(m_ucAlphaImg);
+
 
 	m_ucBitmap		= data;
 	m_ucDisplayMap	= m_ucBitmap;
@@ -407,6 +409,10 @@ GLubyte* ImpressionistDoc::getpixelarray(int x, int y)
 	return (GLubyte*)(m_pixelarray + 3 * (y * m_nPaintWidth + x));
 }
 
+void ImpressionistDoc::SetPaintingPixel(int x, int y, GLubyte* color)
+{
+	memcpy(m_ucPainting + 3 * (y * m_nWidth + x), color, 3);
+}
 //----------------------------------------------------------------
 // Get the color of the pixel in the original image at point p
 //----------------------------------------------------------------
