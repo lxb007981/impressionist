@@ -36,7 +36,9 @@ ImpressionistDoc::ImpressionistDoc()
 	m_ucPaintingPrev	= NULL;
 	m_ucDissolvedImg	= nullptr;
 	m_ucGradientImg		= nullptr;
+	m_ucEdgeImg			= nullptr;
 	m_ucAlphaImg		= nullptr;
+	m_ucDisplayMap		= nullptr;
 
 
 	// create one instance of each brush
@@ -168,11 +170,18 @@ int ImpressionistDoc::loadImage(char *iname)
 	m_nPaintHeight	= height;
 
 	// release old storage
-	if ( m_ucBitmap ) delete [] m_ucBitmap;
-	if ( m_ucPainting ) delete [] m_ucPainting;
+	if ( m_ucBitmap )		delete[] m_ucBitmap;
+	if ( m_ucPainting )		delete[] m_ucPainting;
+	if (m_ucPaintingPrev)	delete[] m_ucPaintingPrev;
+	if (m_ucDissolvedImg)	delete[] m_ucDissolvedImg;
+	if (m_ucGradientImg)	delete[] m_ucGradientImg;
+	if (m_ucEdgeImg)		delete[] m_ucEdgeImg;
+	if (m_ucAlphaImg)		delete[] m_ucAlphaImg;
+	if (m_ucDisplayMap)		delete[] m_ucDisplayMap;
+	
 
 	m_ucBitmap		= data;
-
+	m_ucDisplayMap	= m_ucBitmap;
 	// allocate space for draw view
 	m_ucPainting = new unsigned char[width * height * 3];
 	m_ucPaintingPrev = new unsigned char[width * height * 3];
@@ -203,6 +212,21 @@ int ImpressionistDoc::loadDissolveImage(char* iname)
 		fl_alert("Can't load bitmap file");
 		return 0;
 	}
+}
+
+int ImpressionistDoc::loadEdgeImage(char* iname)
+{
+	int width, height;
+	if ((m_ucEdgeImg = readBMP(iname, width, height)) == NULL)
+	{
+		fl_alert("Can't load bitmap file");
+		return 0;
+	}
+	if (width != m_nWidth || height != m_nHeight) {
+		fl_alert("The size of the edge image must match that of the original image!");
+		return 0;
+	}
+
 }
 
 int ImpressionistDoc::loadGradientImage(char* iname)

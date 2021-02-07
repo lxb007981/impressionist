@@ -144,13 +144,13 @@ void PaintView::draw()
 			RestoreContent();
 			break;
 		case DISSOLVE:
-			
 			m_pDoc->updatePrev();
 			dissolve(m_pDoc->m_pUI->getDissolveRatio(), m_pDoc->getDissolveImage(), m_pDoc->getDissolveWidth(), m_pDoc->getDissolveHeight());
 			SaveCurrentContent();
 			RestoreContent();
 			break;
 		case RGBSET:
+			m_pDoc->updatePrev();
 			RestoreContent();
 			rgbDo(m_pDoc->m_pUI->getRed(), m_pDoc->m_pUI->getGreen(), m_pDoc->m_pUI->getBlue());
 			break;

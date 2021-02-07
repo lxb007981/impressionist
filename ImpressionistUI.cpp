@@ -300,9 +300,49 @@ void ImpressionistUI::cb_video_paint(Fl_Widget* o, void* v)
 	
 }
 
-void ImpressionistUI::cb_user_gradient_upload(Fl_Widget* o, void* v)
+void ImpressionistUI::cb_switchImage(Fl_Menu_* o, void* v)
 {
-	ImpressionistDoc* pDoc = ((ImpressionistUI*)(o->user_data()))->getDocument();
+	ImpressionistDoc* pDoc = whoami(o)->getDocument();
+
+	int type = (int)v;
+	switch (type)
+	{
+	case DISPLAY_ORIGINAL:
+		if (pDoc->m_ucBitmap)
+		{
+			pDoc->m_ucDisplayMap = pDoc->m_ucBitmap;
+		}
+		break;
+	case DISPLAY_EDGE:
+		if (pDoc->m_ucEdgeImg)
+		{
+			pDoc->m_ucDisplayMap = pDoc->m_ucEdgeImg;
+		}
+		break;
+	case DISPLAY_ANOTHER:
+		if (pDoc->m_ucGradientImg)
+		{
+			pDoc->m_ucDisplayMap = pDoc->m_ucGradientImg;
+		}
+		break;
+	default:
+		break;
+	}
+}
+
+void ImpressionistUI::cb_user_edge_upload(Fl_Menu_* o, void* v)
+{
+	ImpressionistDoc* pDoc = whoami(o)->getDocument();
+	unsigned char* data = nullptr;
+	char* bmpFile = fl_file_chooser("Open File?", "*.bmp", pDoc->getImageName());
+	if (bmpFile != NULL) {
+		pDoc->loadEdgeImage(bmpFile);
+	}
+
+}
+void ImpressionistUI::cb_user_gradient_upload(Fl_Menu_* o, void* v)
+{
+	ImpressionistDoc* pDoc = whoami(o)->getDocument();
 	unsigned char* data = nullptr;
 	char* bmpFile = fl_file_chooser("Open File?", "*.bmp", pDoc->getImageName());
 	if (bmpFile != NULL) {
@@ -357,6 +397,8 @@ void ImpressionistUI::cb_enableUserGradient(Fl_Widget* o, void* v)
 	bool userGradient = bool(((Fl_Check_Button*)o)->value());
 	pDoc->SetUserGradient(userGradient);
 }
+
+
 
 
 
@@ -650,8 +692,14 @@ Fl_Menu_Item ImpressionistUI::menuitems[] = {
 		{ "&Brushes...",	FL_ALT + 'b', (Fl_Callback *)ImpressionistUI::cb_brushes }, 
 		{ "&Clear Canvas",	FL_ALT + 'c', (Fl_Callback *)ImpressionistUI::cb_clear_canvas, 0, FL_MENU_DIVIDER },
 		{ "&Quit",			FL_ALT + 'q', (Fl_Callback *)ImpressionistUI::cb_exit },
+		{ "&Load Edge Image...",	FL_ALT + 'e', (Fl_Callback*)ImpressionistUI::cb_user_edge_upload },
+		{ "&Load Another Image...",	FL_ALT + 'a', (Fl_Callback*)ImpressionistUI::cb_user_gradient_upload },
+	{ 0 },
+	{ "&Display",		0, 0, 0, FL_SUBMENU },
+		{ "&Original Image",			FL_SHIFT + 'o', (Fl_Callback*)ImpressionistUI::cb_switchImage, (void *)DISPLAY_ORIGINAL },
+		{ "&Edge Image",				FL_SHIFT + 'e', (Fl_Callback*)ImpressionistUI::cb_switchImage, (void*)DISPLAY_EDGE },
+		{ "&Another Image",				FL_SHIFT + 'a', (Fl_Callback*)ImpressionistUI::cb_switchImage, (void*)DISPLAY_ANOTHER },
 		{ 0 },
-
 	{ "&Help",		0, 0, 0, FL_SUBMENU },
 		{ "&About",			FL_ALT + 'a', (Fl_Callback *)ImpressionistUI::cb_about },
 		{ 0 },
@@ -818,11 +866,8 @@ ImpressionistUI::ImpressionistUI() {
 		m_AutoPaintButton->user_data((void*)(this));
 		m_AutoPaintButton->callback(cb_autoPaintEvent);
 
-		m_UploadUserGradientButton = new Fl_Button(10, 230, 160, 25, "&Upload Gradient Image");
-		m_UploadUserGradientButton->user_data((void*)(this));
-		m_UploadUserGradientButton->callback(cb_user_gradient_upload);
 
-		m_UserGradientCheckButton = new Fl_Check_Button(180, 230, 150, 25, "&Use Specific Gradient");
+		m_UserGradientCheckButton = new Fl_Check_Button(180, 230, 150, 25, "&Another Gradient");
 		m_UserGradientCheckButton->user_data((void*)(this));
 		m_UserGradientCheckButton->callback(cb_enableUserGradient);
 

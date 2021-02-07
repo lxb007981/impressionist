@@ -54,7 +54,7 @@ public:
 	Fl_Button*			m_AutoPaintButton;
 	Fl_Check_Button*			m_EnableRandomizedAutoPaintSizeButton;
 	Fl_Check_Button*			m_UserGradientCheckButton;
-	Fl_Button*			m_UploadUserGradientButton;
+	
 	Fl_Button*			m_UploadAlphaImgButton;
 	Fl_Button*			m_Swap;
 	Fl_Button*			m_DissolveButton;
@@ -150,9 +150,10 @@ private:
 	static void cb_videoDialog(Fl_Menu_* o, void* v);
 	static void cb_video_upload(Fl_Widget* o, void* v);
 	static void cb_video_paint(Fl_Widget* o, void* v);
-
+	static void cb_switchImage(Fl_Menu_* o, void* v);
 	static void cb_enableUserGradient(Fl_Widget* o, void* v);
-	static void cb_user_gradient_upload(Fl_Widget* o, void* v);
+	static void cb_user_edge_upload(Fl_Menu_* o, void* v);
+	static void cb_user_gradient_upload(Fl_Menu_* o, void* v);
 	static void cb_user_alpha_upload(Fl_Widget* o, void* v);
 	static void cb_convDialog(Fl_Menu_* o, void* v);
 	static void cb_input_kernel(Fl_Widget* o, void* v);

@@ -25,6 +25,14 @@ enum
 };
 enum
 {
+	DISPLAY_ORIGINAL = 0,
+	DISPLAY_EDGE,
+	DISPLAY_ANOTHER,
+	NUM_DISPLAY_TYPE // Make sure this stays at the end!
+};
+
+enum
+{
 	STROKE_SLIDER_RIGHT_MOUSE = 0,
 	STROKE_GRADIENT,
 	STROKE_BRUSH_DIRECTION,
