@@ -243,14 +243,6 @@ void ImpressionistUI::cb_swap(Fl_Menu_* o, void* v)
 	ImpressionistDoc* pDoc = whoami(o)->getDocument();
 	pDoc->swap();
 }
-void ImpressionistUI::cb_rgb_do(Fl_Widget* o, void* v)
-{
-	
-	ImpressionistUI* pUI = ((ImpressionistUI*)(o->user_data()));
-	pUI->m_paintView->send_RGB_SettingEvent();
-	
-
-}
 
 
 void ImpressionistUI::cb_dissolveDialog(Fl_Menu_* o, void* v)
@@ -496,14 +488,20 @@ void ImpressionistUI::cb_autoPaintSpaceSlides(Fl_Widget* o, void* v)
 void ImpressionistUI::cb_redSlides(Fl_Widget* o, void* v)
 {
 	((ImpressionistUI*)(o->user_data()))->m_dRed = double(((Fl_Slider*)o)->value());
+	ImpressionistUI* pUI = ((ImpressionistUI*)(o->user_data()));
+	pUI->m_paintView->send_RGB_SettingEvent();
 }
 void ImpressionistUI::cb_greenSlides(Fl_Widget* o, void* v)
 {
 	((ImpressionistUI*)(o->user_data()))->m_dGreen = double(((Fl_Slider*)o)->value());
+	ImpressionistUI* pUI = ((ImpressionistUI*)(o->user_data()));
+	pUI->m_paintView->send_RGB_SettingEvent();
 }
 void ImpressionistUI::cb_blueSlides(Fl_Widget* o, void* v)
 {
 	((ImpressionistUI*)(o->user_data()))->m_dBlue = double(((Fl_Slider*)o)->value());
+	ImpressionistUI* pUI = ((ImpressionistUI*)(o->user_data()));
+	pUI->m_paintView->send_RGB_SettingEvent();
 }
 void ImpressionistUI::cb_sizeSlides(Fl_Widget* o, void* v)
 {
@@ -986,9 +984,7 @@ ImpressionistUI::ImpressionistUI() {
 		m_BlueSlider->align(FL_ALIGN_RIGHT);
 		m_BlueSlider->callback(cb_blueSlides);
 
-		m_RgbDoButton = new Fl_Button(10, 10, 150, 25, "&Do");
-		m_RgbDoButton->user_data((void*)(this));
-		m_RgbDoButton->callback(cb_rgb_do);
+
 	m_RGBSettingDialog->end();
 		
 	m_DissolveDialog = new Fl_Window(430, 325, "Dissolve Dialog");

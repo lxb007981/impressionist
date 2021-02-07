@@ -68,7 +68,7 @@ public:
 	Fl_Check_Button*	m_NormalizedKernelCehckButton;
 	Fl_Button*			m_kernelApplyButton;
 
-	Fl_Button*			m_RgbDoButton;
+
 	
 	
 
@@ -179,7 +179,7 @@ private:
 	static void cb_kernel_apply(Fl_Widget* o, void* v);
 	static void cb_brushRGBchooser(Fl_Widget* o, void* v);
 	
-	static void cb_rgb_do(Fl_Widget* o, void* v);
+
 
 };
 
