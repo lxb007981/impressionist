@@ -752,9 +752,10 @@ Fl_Menu_Item ImpressionistUI::menuitems[] = {
 		{ "&Save Image...",	FL_ALT + 's', (Fl_Callback *)ImpressionistUI::cb_save_image },
 		{ "&Brushes...",	FL_ALT + 'b', (Fl_Callback *)ImpressionistUI::cb_brushes }, 
 		{ "&Clear Canvas",	FL_ALT + 'c', (Fl_Callback *)ImpressionistUI::cb_clear_canvas, 0, FL_MENU_DIVIDER },
-		{ "&Quit",			FL_ALT + 'q', (Fl_Callback *)ImpressionistUI::cb_exit },
+		{ "&Colors",		FL_ALT + 'k', (Fl_Callback*)ImpressionistUI::cb_brushRGBsetting },
 		{ "&Load Edge Image...",	FL_ALT + 'e', (Fl_Callback*)ImpressionistUI::cb_user_edge_upload },
 		{ "&Load Another Image...",	FL_ALT + 'a', (Fl_Callback*)ImpressionistUI::cb_user_gradient_upload },
+		{ "&Quit",			FL_ALT + 'q', (Fl_Callback*)ImpressionistUI::cb_exit },
 	{ 0 },
 	{ "&Display",		0, 0, 0, FL_SUBMENU },
 		{ "&Original Image",			FL_SHIFT + 'o', (Fl_Callback*)ImpressionistUI::cb_switchImage, (void *)DISPLAY_ORIGINAL },
@@ -771,7 +772,6 @@ Fl_Menu_Item ImpressionistUI::menuitems[] = {
 		{ "&Video...",		FL_ALT + 'v', (Fl_Callback*)ImpressionistUI::cb_videoDialog },
 		{ "&Convolution...",FL_ALT + 'c', (Fl_Callback*)ImpressionistUI::cb_convDialog },
 		{ "&RGB Setting",	FL_ALT + 'w', (Fl_Callback*)ImpressionistUI::cb_rgbSetting },
-		{ "&Brush RGB Setting",	FL_ALT + 'k', (Fl_Callback*)ImpressionistUI::cb_brushRGBsetting },
 		{ 0 },
 
 	{ 0 }
