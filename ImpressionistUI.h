@@ -36,6 +36,9 @@ public:
 // for brush dialog
 	Fl_Window*			m_brushDialog;
 	Fl_Window*			m_DissolveDialog;
+	Fl_Window*			m_VideoDialog;
+	Fl_Window*			m_ConvDialog;
+	Fl_Input*			m_ConvInput;
 	Fl_Choice*			m_BrushTypeChoice;
 	Fl_Choice*			m_StrokeDirectionChoice;
 	Fl_Slider*			m_BrushSizeSlider;
@@ -45,13 +48,17 @@ public:
 	Fl_Slider*			m_DissolveRatioSlider;
 	Fl_Button*          m_ClearCanvasButton;
 	Fl_Button*			m_AutoPaintButton;
-	Fl_Button*			m_EnableRandomizedAutoPaintSizeButton;
-	Fl_Button*			m_UserGradientCheckButton;
+	Fl_Check_Button*			m_EnableRandomizedAutoPaintSizeButton;
+	Fl_Check_Button*			m_UserGradientCheckButton;
 	Fl_Button*			m_UploadUserGradientButton;
 	Fl_Button*			m_UploadAlphaImgButton;
 	Fl_Button*			m_Swap;
 	Fl_Button*			m_DissolveButton;
 	Fl_Button*			m_DissolveUploadButton;
+	Fl_Button*			m_VideoUploadButton;	
+	Fl_Button*			m_VideoPaintButton;
+	Fl_Check_Button*	m_NormalizedKernelCehckButton;
+	Fl_Button*			m_kernelApplyButton;
 
 
 	// Member functions
@@ -60,6 +67,7 @@ public:
 
 	void				show();
 	void				resize_windows(int w, int h);
+	bool				parseKernelStr();
 
 	// Interface to get attribute
 
@@ -69,12 +77,13 @@ public:
 	double				getAlpha();
 	double				getDissolveRatio();
 	bool				getRandAutoSize();
+	bool				getEnableNormalizedKernel();
+	const std::vector<std::vector<double>>&	getUserKernelMat();
 	void				setSize(int size);
 	void				setLineWidth(int lineWidth);
 	void				setLineAngle(int lineAngle);
 	void				setAlpha(double alpha);
 	void				setDissolveRatio(double ratio);
-
 private:
 	ImpressionistDoc*	m_pDoc;		// pointer to document to communicate with the document
 
@@ -85,6 +94,9 @@ private:
 	double	m_dAlpha;
 	double	m_dDissolveRatio;
 	bool	m_bRandAutoPaintSize;
+	bool	m_bNormalizedKernel;
+	char*	m_ConvKernel;
+	std::vector<std::vector<double>> m_UserKernelMat;
 
 	// Static class members
 	static Fl_Menu_Item		menuitems[];
@@ -113,14 +125,20 @@ private:
 	static void cb_strokeDirectionChoice(Fl_Widget* o, void* v);
 	static void cb_enableRandomizedAutoPaintSize(Fl_Widget* o, void* v);
 	static void cb_swap(Fl_Menu_* o, void* v);
-	static void cb_dissolveBox(Fl_Menu_* o, void* v);
+	static void cb_dissolveDialog(Fl_Menu_* o, void* v);
 	static void cb_dissolve_upload(Fl_Widget* o, void* v);
 	static void cb_dissolve(Fl_Widget* o, void* v);
+	static void cb_videoDialog(Fl_Menu_* o, void* v);
+	static void cb_video_upload(Fl_Widget* o, void* v);
+	static void cb_video_paint(Fl_Widget* o, void* v);
+
 	static void cb_enableUserGradient(Fl_Widget* o, void* v);
 	static void cb_user_gradient_upload(Fl_Widget* o, void* v);
 	static void cb_user_alpha_upload(Fl_Widget* o, void* v);
-
-	
+	static void cb_convDialog(Fl_Menu_* o, void* v);
+	static void cb_input_kernel(Fl_Widget* o, void* v);
+	static void cb_enable_normalized_kernel(Fl_Widget* o, void* v);
+	static void cb_kernel_apply(Fl_Widget* o, void* v);
 };
 
 #endif

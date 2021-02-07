@@ -42,9 +42,9 @@ void SharpenBrush::BrushMove(const Point source, const Point target)
 		}
 	}
 	std::vector<std::vector<double>>sharpenFilter{ {0,-1,0},{-1,5,-1},{0,-1,0} };
-	auto sharpenedMatR = ConvolutionUtils::applyKernel(sourceMatR, sharpenFilter);
-	auto sharpenedMatG = ConvolutionUtils::applyKernel(sourceMatG, sharpenFilter);
-	auto sharpenedMatB = ConvolutionUtils::applyKernel(sourceMatB, sharpenFilter);
+	auto&& sharpenedMatR = ConvolutionUtils::applyKernel(sourceMatR, sharpenFilter);
+	auto&& sharpenedMatG = ConvolutionUtils::applyKernel(sourceMatG, sharpenFilter);
+	auto&& sharpenedMatB = ConvolutionUtils::applyKernel(sourceMatB, sharpenFilter);
 	pixelFilter(sharpenedMatR);
 	pixelFilter(sharpenedMatG);
 	pixelFilter(sharpenedMatB);
@@ -57,6 +57,7 @@ void SharpenBrush::BrushMove(const Point source, const Point target)
 		for (int j = -paintSize; j <= paintSize; j++)
 		{
 			glBegin(GL_POINTS);
+			glPointSize(1);
 			glColor3ub(sharpenedMatR[i + halfSize][j + halfSize], sharpenedMatG[i + halfSize][j + halfSize], sharpenedMatB[i + halfSize][j + halfSize]);
 			glVertex2d(source.x + i, source.y + j);
 			glEnd();

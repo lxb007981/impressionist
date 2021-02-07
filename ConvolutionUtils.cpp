@@ -56,3 +56,45 @@ std::vector<std::vector<double>> ConvolutionUtils::applyKernel(const std::vector
     }
     return res;
 }
+std::vector<std::vector<double>> ConvolutionUtils::applyKernelNonSquare(const std::vector<std::vector<double>>& sourceMat, const std::vector<std::vector<double>>& kernel)
+{
+    int height = sourceMat.size(), width = sourceMat[0].size(), kSize = kernel.size();
+    std::vector<std::vector<double>> res(height, std::vector<double>(width, 0));
+    int padLeftTop, padRightBottom;
+    if ((kSize - 1) % 2)
+    { //odd
+        padLeftTop = (kSize - 1) / 2;
+        padRightBottom = padLeftTop + 1;
+    }
+    else
+    { //even
+        padLeftTop = padRightBottom = (kSize - 1) / 2;
+    }
+    int paddedHeight = height + padLeftTop + padRightBottom;
+    int paddedWidth = width + padLeftTop + padRightBottom;
+    std::vector<std::vector<double>> sourcePadded(paddedHeight, std::vector<double>(paddedWidth, 0));
+    for (int i = 0; i < height; i++)
+    {
+        for (int j = 0; j < width; j++)
+        {
+            sourcePadded[i + padLeftTop][j + padLeftTop] = sourceMat[i][j];
+        }
+    }
+    double temp = 0.0;
+    for (int i = 0; i < height; ++i)
+    {
+        for (int j = 0; j < width; ++j)
+        {
+            temp = 0.0;
+            for (int m = 0; m < kSize; m++)
+            {
+                for (int n = 0; n < kSize; n++)
+                {
+                    temp += sourcePadded[i + m][j + n] * kernel[kSize - m - 1][kSize - n - 1];
+                }
+            }
+            res[i][j] = temp;
+        }
+    }
+    return res;
+}

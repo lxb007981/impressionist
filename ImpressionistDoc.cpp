@@ -274,6 +274,7 @@ void ImpressionistDoc::swap()
 	m_pUI->m_origView->refresh();
 }
 
+
 void ImpressionistDoc::updatePrev() {
 	memcpy(m_ucPaintingPrev, m_ucPainting, m_nPaintWidth * m_nPaintHeight * 3);
 }

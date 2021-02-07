@@ -9,6 +9,7 @@
 #include "impressionistUI.h"
 #include "paintview.h"
 #include "ImpBrush.h"
+#include "ConvolutionUtils.h"
 
 
 #define LEFT_MOUSE_DOWN		1
@@ -19,7 +20,7 @@
 #define RIGHT_MOUSE_UP		6
 #define AUTO_PAINT			7
 #define DISSOLVE			8
-
+#define CONV				9
 
 
 #ifndef WIN32
@@ -147,7 +148,12 @@ void PaintView::draw()
 			SaveCurrentContent();
 			RestoreContent();
 			break;
-
+		case CONV:
+			m_pDoc->updatePrev();
+			applyKernel(m_pDoc->m_pUI->getEnableNormalizedKernel(), m_pDoc->m_pUI->getUserKernelMat());
+			SaveCurrentContent();
+			RestoreContent();
+			break;
 		default:
 			printf("Unknown event!!\n");		
 			break;
@@ -355,6 +361,61 @@ void PaintView::dissolve(double dissolveRatio, unsigned char* dissolvedImg, int 
 	}
 }
 
+void PaintView::applyKernel(bool normalizedKernel, const std::vector<std::vector<double>>& kernel)
+{
+	std::vector<std::vector<double>> kern = kernel;
+	if (normalizedKernel) {
+		double sum = 0.0;
+		for (const auto& vec : kern)
+		{
+			for (const auto& num : vec)
+			{
+				sum += num;
+			}
+		}
+		for (auto& vec : kern)
+		{
+			for (auto& num : vec)
+			{
+				num /= sum;
+			}
+		}
+	}
+	int height = m_pDoc->m_nHeight, width = m_pDoc->m_nWidth;
+	std::vector<std::vector<double>>sourceMatR(width, std::vector<double>(height, 0));
+	std::vector<std::vector<double>>sourceMatG(width, std::vector<double>(height, 0));
+	std::vector<std::vector<double>>sourceMatB(width, std::vector<double>(height, 0));
+	GLubyte*p;
+	for (size_t i = 0; i < width; i++)
+	{
+		for (size_t j = 0; j < height; j++)
+		{
+			p = (GLubyte*)(m_pDoc->m_ucBitmap + 3 * (j * width + i));
+			sourceMatR[i][j] = p[0];
+			sourceMatG[i][j] = p[1];
+			sourceMatB[i][j] = p[2];
+		}
+	}
+	auto&& convMatR = ConvolutionUtils::applyKernelNonSquare(sourceMatR, kern);
+	auto&& convMatG = ConvolutionUtils::applyKernelNonSquare(sourceMatG, kern);
+	auto&& convMatB = ConvolutionUtils::applyKernelNonSquare(sourceMatB, kern);
+	pixelFilter(convMatR);
+	pixelFilter(convMatG);
+	pixelFilter(convMatB);
+	for (size_t i = 0; i < width; i++)
+	{
+		for (size_t j = 0; j < height; j++)
+		{
+			glBegin(GL_POINTS);
+			glPointSize(1);
+			glColor3ub(convMatR[i][j], convMatG[i][j], convMatB[i][j]);
+			glVertex2d(i, j);
+			glEnd();
+		}
+	}
+}
+
+
 void PaintView::SaveCurrentContent()
 {
 	// Tell openGL to read from the front buffer when capturing
@@ -404,4 +465,27 @@ void PaintView::sendDissolveEvent()
 	isAnEvent = 1;
 	eventToDo = DISSOLVE;
 	redraw();
+}
+void PaintView::sendConvEvent()
+{
+	isAnEvent = 1;
+	eventToDo = CONV;
+	redraw();
+}
+void PaintView::pixelFilter(std::vector<std::vector<double>>& mat)
+{
+	size_t width = mat.size();
+	size_t height = mat[0].size();
+	for (size_t i = 0; i < width; i++)
+	{
+		for (size_t j = 0; j < height; j++)
+		{
+			if (mat[i][j] > 255) {
+				mat[i][j] = 255;
+			}
+			if (mat[i][j] < 0) {
+				mat[i][j] = 0;
+			}
+		}
+	}
 }

@@ -43,7 +43,7 @@ public:
 	int		getDissolveWidth();
 	int		getDissolveHeight();
 	void    swap();                          //swap 
-
+	
 // Attributes
 public:
 	// Dimensions of original window.
@@ -71,6 +71,7 @@ public:
 	int m_nSize;							
 
 	ImpressionistUI*	m_pUI;
+
 
 // Operations
 public:

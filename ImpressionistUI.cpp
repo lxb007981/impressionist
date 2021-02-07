@@ -11,6 +11,8 @@
 
 #include "impressionistUI.h"
 #include "impressionistDoc.h"
+#include <string>
+#include <sstream>
 
 /*
 //------------------------------ Widget Examples -------------------------------------------------
@@ -241,7 +243,7 @@ void ImpressionistUI::cb_swap(Fl_Menu_* o, void* v)
 	pDoc->swap();
 }
 
-void ImpressionistUI::cb_dissolveBox(Fl_Menu_* o, void* v)
+void ImpressionistUI::cb_dissolveDialog(Fl_Menu_* o, void* v)
 {
 	whoami(o)->m_DissolveDialog->show();
 }
@@ -265,6 +267,26 @@ void ImpressionistUI::cb_dissolve(Fl_Widget* o, void* v)
 	pUI->m_paintView->sendDissolveEvent();
 }
 
+void ImpressionistUI::cb_videoDialog(Fl_Menu_* o, void* v)
+{
+	whoami(o)->m_VideoDialog->show();
+}
+
+void ImpressionistUI::cb_video_upload(Fl_Widget* o, void* v)
+{
+	ImpressionistDoc* pDoc = ((ImpressionistUI*)(o->user_data()))->getDocument();
+	unsigned char* data = nullptr;
+	char* bmpFile = fl_file_chooser("Open File?", "*.bmp", pDoc->getImageName());
+	if (bmpFile != NULL) {
+		pDoc->loadGradientImage(bmpFile);
+	}
+}
+
+void ImpressionistUI::cb_video_paint(Fl_Widget* o, void* v)
+{
+	
+}
+
 void ImpressionistUI::cb_user_gradient_upload(Fl_Widget* o, void* v)
 {
 	ImpressionistDoc* pDoc = ((ImpressionistUI*)(o->user_data()))->getDocument();
@@ -282,6 +304,31 @@ void ImpressionistUI::cb_user_alpha_upload(Fl_Widget* o, void* v)
 	char* bmpFile = fl_file_chooser("Open File?", "*.bmp", pDoc->getImageName());
 	if (bmpFile != NULL) {
 		pDoc->loadAlphaImg(bmpFile);
+	}
+}
+
+void ImpressionistUI::cb_convDialog(Fl_Menu_* o, void* v)
+{
+	whoami(o)->m_ConvDialog->show();
+}
+
+void ImpressionistUI::cb_input_kernel(Fl_Widget* o, void* v)
+{
+	ImpressionistUI* pUI = (ImpressionistUI*)(o->user_data());
+	strcpy(pUI->m_ConvKernel, (char*)((Fl_Input*)o)->value());
+	
+}
+
+void ImpressionistUI::cb_enable_normalized_kernel(Fl_Widget* o, void* v)
+{
+	((ImpressionistUI*)(o->user_data()))->m_bNormalizedKernel = bool(((Fl_Check_Button*)o)->value());
+}
+
+void ImpressionistUI::cb_kernel_apply(Fl_Widget* o, void* v)
+{
+	ImpressionistUI* pUI = (ImpressionistUI*)(o->user_data());
+	if (pUI->parseKernelStr()) {
+		pUI->m_paintView->sendConvEvent();
 	}
 }
 
@@ -424,6 +471,33 @@ void ImpressionistUI::resize_windows(int w, int h) {
 	m_origView->size(w,h);
 }
 
+bool ImpressionistUI::parseKernelStr()
+{
+	std::string input{ m_ConvKernel };
+	std::vector<double>kernelVec;
+	char del = ' ';
+	std::vector<double> nums{};
+	std::stringstream sstream(input);
+	std::string num;
+	while (std::getline(sstream, num, del))
+		nums.push_back(std::stod(num));
+	int size = sqrt(nums.size());
+	if (size * size != nums.size()) {
+		return false;
+	}
+	m_UserKernelMat.clear();
+	m_UserKernelMat.reserve(size);
+	for (size_t i = 0; i < size; i++)
+	{
+		std::vector<double> row(size, 0);
+		for (size_t j = 0; j < size; j++) {
+			row[j] = nums[i * size + j];
+		}
+		m_UserKernelMat.push_back(row);
+	}
+	return true;
+}
+
 //------------------------------------------------ 
 // Set the ImpressionistDoc used by the UI to 
 // communicate with the brushes 
@@ -467,6 +541,16 @@ double ImpressionistUI::getDissolveRatio()
 bool ImpressionistUI::getRandAutoSize()
 {
 	return m_bRandAutoPaintSize;
+}
+
+bool ImpressionistUI::getEnableNormalizedKernel()
+{
+	return m_bNormalizedKernel;
+}
+
+const std::vector<std::vector<double>>& ImpressionistUI::getUserKernelMat()
+{
+	return m_UserKernelMat;
 }
 
 //-------------------------------------------------
@@ -526,7 +610,10 @@ Fl_Menu_Item ImpressionistUI::menuitems[] = {
 	{ "&Utils",		0, 0, 0, FL_SUBMENU },
 		{ "&Undo",			FL_ALT + 'u', (Fl_Callback*)ImpressionistUI::cb_undo },
 		{ "&Swap",			FL_ALT + 's', (Fl_Callback*)ImpressionistUI::cb_swap },
-		{ "&Dissolve...",	FL_ALT + 'd', (Fl_Callback*)ImpressionistUI::cb_dissolveBox },
+		{ "&Dissolve...",	FL_ALT + 'd', (Fl_Callback*)ImpressionistUI::cb_dissolveDialog },
+		{ "&Video...",		FL_ALT + 'v', (Fl_Callback*)ImpressionistUI::cb_videoDialog },
+		{ "&Convolution...",FL_ALT + 'c', (Fl_Callback*)ImpressionistUI::cb_convDialog },
+
 		{ 0 },
 
 	{ 0 }
@@ -592,6 +679,11 @@ ImpressionistUI::ImpressionistUI() {
 	m_dAlpha = 1.00;
 	m_dDissolveRatio = 0.00;
 	m_bRandAutoPaintSize = false;
+	m_bNormalizedKernel = false;
+	m_ConvKernel = new char[1000];
+	memset(m_ConvKernel, 0, 1000);
+	strcpy(m_ConvKernel, "0 0 0 0 1.00 0 0 0 0");
+
 
 	// brush dialog definition
 	m_brushDialog = new Fl_Window(400, 325, "Brush Dialog");
@@ -713,4 +805,29 @@ ImpressionistUI::ImpressionistUI() {
 		m_DissolveButton->user_data((void*)(this));
 		m_DissolveButton->callback(cb_dissolve);
 	m_DissolveDialog->end();
+	m_VideoDialog = new Fl_Window(430, 325, "Video Dialog");
+		m_VideoUploadButton = new Fl_Button(10, 10, 150, 25, "&Upload a video");
+		m_VideoUploadButton->user_data((void*)(this));
+		m_VideoUploadButton->callback(cb_video_upload);
+
+		m_VideoPaintButton = new Fl_Button(240, 10, 150, 25, "&Generate");
+		m_VideoPaintButton->user_data((void*)(this));
+		m_VideoPaintButton->callback(cb_video_paint);
+	m_VideoDialog->end();
+	
+	m_ConvDialog = new Fl_Window(430, 325, "Convolution Dialog");
+		m_ConvInput = new Fl_Input(160, 10, 150, 75, "Input Kernel");
+		m_ConvInput->value(m_ConvKernel);
+		m_ConvInput->user_data((void*)(this));
+		m_ConvInput->callback(cb_input_kernel);
+		m_NormalizedKernelCehckButton = new Fl_Check_Button(10, 90, 150, 25, "&Normalized Kernel");
+		m_NormalizedKernelCehckButton->user_data((void*)(this));
+		m_NormalizedKernelCehckButton->value(m_bNormalizedKernel);
+		m_NormalizedKernelCehckButton->callback(cb_enable_normalized_kernel);
+		
+		m_kernelApplyButton = new Fl_Button(240, 90, 150, 25, "&Apply");
+		m_kernelApplyButton->user_data((void*)(this));
+		m_kernelApplyButton->callback(cb_kernel_apply);
+	m_ConvDialog->end();
+
 }

@@ -41,10 +41,10 @@ void BlurBrush::BrushMove(const Point source, const Point target)
 			sourceMatB[i + halfSize][j + halfSize] = p[2];
 		}
 	}
-	std::vector<std::vector<double>>gaussian = ConvolutionUtils::getGaussian(5);
-	auto blurredMatR = ConvolutionUtils::applyKernel(sourceMatR,gaussian );
-	auto blurredMatG = ConvolutionUtils::applyKernel(sourceMatG,gaussian);
-	auto blurredMatB = ConvolutionUtils::applyKernel(sourceMatB,gaussian);
+	auto&& gaussian = ConvolutionUtils::getGaussian(5);
+	auto&& blurredMatR = ConvolutionUtils::applyKernel(sourceMatR,gaussian );
+	auto&& blurredMatG = ConvolutionUtils::applyKernel(sourceMatG,gaussian);
+	auto&& blurredMatB = ConvolutionUtils::applyKernel(sourceMatB,gaussian);
 	int paintSize = halfSize;
 	if (size > 4) {
 		paintSize = halfSize - 2;
@@ -54,6 +54,7 @@ void BlurBrush::BrushMove(const Point source, const Point target)
 		for (int j = -paintSize; j <= paintSize; j++)
 		{
 			glBegin(GL_POINTS);
+			glPointSize(1);
 			glColor3ub(blurredMatR[i + halfSize][j + halfSize], blurredMatG[i + halfSize][j + halfSize], blurredMatB[i + halfSize][j + halfSize]);
 			glVertex2d(source.x + i, source.y + j);
 			glEnd();

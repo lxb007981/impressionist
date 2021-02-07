@@ -15,7 +15,7 @@
 #include <vector>
 #include <algorithm>
 #include <time.h>
-
+#include <numeric>
 class ImpressionistDoc;
 
 class PaintView : public Fl_Gl_Window
@@ -30,11 +30,14 @@ public:
 	void resizeWindow(int width, int height);
 	void autoPaint(bool rand);
 	void dissolve(double dissolveRatio, unsigned char* dissolvedImg, int dissolveWidth, int dissolgeHeight);
+	void applyKernel(bool normalizedKernel, const std::vector<std::vector<double>>&kernel);
+	void pixelFilter(std::vector<std::vector<double>>& mat);
 	void SaveCurrentContent();
 
 	void RestoreContent();
 	void sendAutoPaintEvent();
 	void sendDissolveEvent();
+	void sendConvEvent();
 	ImpressionistDoc *m_pDoc;
 
 private:
