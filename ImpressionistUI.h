@@ -15,6 +15,7 @@
 #include <FL/Fl_Choice.H>
 #include <FL/Fl_Button.H>
 #include <FL/Fl_Light_Button.H>
+#include<FL/Fl_Color_Chooser.H>
 
 #include "Impressionist.h"
 #include "OriginalView.h"
@@ -38,10 +39,12 @@ public:
 	Fl_Window*			m_DissolveDialog;
 	Fl_Window*			m_VideoDialog;
 	Fl_Window*			m_ConvDialog;
+	Fl_Window*			m_BrushRGBDialog;
 	Fl_Input*			m_ConvInput;
 	Fl_Window*			m_RGBSettingDialog;
 	Fl_Choice*			m_BrushTypeChoice;
 	Fl_Choice*			m_StrokeDirectionChoice;
+	Fl_Color_Chooser*	m_BrushColorChooser;
 	Fl_Slider*			m_BrushSizeSlider;
 	Fl_Slider*			m_LineWidthSlider;
 	Fl_Slider*			m_LineAngleSlider;
@@ -87,6 +90,9 @@ public:
 	double				getRed();
 	double				getGreen();
 	double				getBlue();
+	double				getBrushR();
+	double				getBrushG();
+	double				getBrushB();
 	double				getDissolveRatio();
 	int					getAutoPaintSpace();
 	bool				getRandAutoSize();
@@ -96,6 +102,7 @@ public:
 	void				setLineWidth(int lineWidth);
 	void				setLineAngle(int lineAngle);
 	void				setAlpha(double alpha);
+	void				setBrushRGB(double red, double green, double blue);
 	void				setRGB(double red, double green, double blue);
 	void				setDissolveRatio(double ratio);
 private:
@@ -109,6 +116,9 @@ private:
 	double	m_dRed;
 	double	m_dGreen;
 	double	m_dBlue;
+	double  m_nBrushColorR;
+	double  m_nBrushColorG;
+	double  m_nBrushColorB;
 	double	m_dDissolveRatio;
 	int		m_nAutoPaintSpace;
 	bool	m_bRandAutoPaintSize;
@@ -148,6 +158,7 @@ private:
 	static void cb_enableRandomizedAutoPaintSize(Fl_Widget* o, void* v);
 	static void cb_swap(Fl_Menu_* o, void* v);
 	static void cb_dissolveDialog(Fl_Menu_* o, void* v);
+	static void cb_brushRGBsetting(Fl_Menu_* o, void* v);
 	static void cb_rgbSetting(Fl_Menu_* o, void* v);
 	static void cb_dissolve_upload(Fl_Widget* o, void* v);
 	static void cb_dissolve(Fl_Widget* o, void* v);
@@ -163,8 +174,7 @@ private:
 	static void cb_input_kernel(Fl_Widget* o, void* v);
 	static void cb_enable_normalized_kernel(Fl_Widget* o, void* v);
 	static void cb_kernel_apply(Fl_Widget* o, void* v);
-
-	
+	static void cb_brushRGBchooser(Fl_Widget* o, void* v);
 	static void cb_rgb_do(Fl_Widget* o, void* v);
 
 };

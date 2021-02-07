@@ -359,7 +359,10 @@ void ImpressionistUI::cb_user_alpha_upload(Fl_Widget* o, void* v)
 		pDoc->loadAlphaImg(bmpFile);
 	}
 }
-
+void ImpressionistUI::cb_brushRGBsetting(Fl_Menu_* o, void* v)
+{
+	whoami(o)->m_BrushRGBDialog->show();
+}
 void ImpressionistUI::cb_convDialog(Fl_Menu_* o, void* v)
 {
 	whoami(o)->m_ConvDialog->show();
@@ -513,7 +516,14 @@ void ImpressionistUI::cb_dissolveRatioSlides(Fl_Widget* o, void* v)
 	((ImpressionistUI*)(o->user_data()))->m_dDissolveRatio = double(((Fl_Slider*)o)->value());
 }
 
+void  ImpressionistUI::cb_brushRGBchooser(Fl_Widget* o, void* v)
+{
+	((ImpressionistUI*)(o->user_data()))->m_nBrushColorR = double(((Fl_Color_Chooser*)o)->r());
+	((ImpressionistUI*)(o->user_data()))->m_nBrushColorG = double(((Fl_Color_Chooser*)o)->g());
+	((ImpressionistUI*)(o->user_data()))->m_nBrushColorB = double(((Fl_Color_Chooser*)o)->b());
 
+
+}
 //---------------------------------- per instance functions --------------------------------------
 
 //------------------------------------------------
@@ -615,7 +625,18 @@ double ImpressionistUI::getBlue ()
 {
 	return m_dBlue;
 }
-
+double ImpressionistUI::getBrushR()
+{
+	return m_nBrushColorR;
+}
+double ImpressionistUI::getBrushG()
+{
+	return m_nBrushColorG;
+}
+double ImpressionistUI::getBrushB()
+{
+	return m_nBrushColorB;
+}
 double ImpressionistUI::getDissolveRatio()
 {
 	return m_dDissolveRatio;
@@ -686,6 +707,14 @@ void ImpressionistUI::setRGB(double red, double green, double blue)
 	}
 
 }
+void ImpressionistUI::setBrushRGB(double red, double green, double blue)
+{
+	m_nBrushColorR = red;
+	m_nBrushColorG = green;
+	m_nBrushColorB = blue;
+	if (m_nBrushColorR <= 1.00 && m_nBrushColorG <= 1.00 && m_nBrushColorB <= 1.00 && m_nBrushColorR >= 0.00 && m_nBrushColorG >= 0.00 && m_nBrushColorB >= 0.00)
+		m_BrushColorChooser->rgb(m_nBrushColorR, m_nBrushColorG, m_nBrushColorB);
+}
 void ImpressionistUI::setDissolveRatio(double ratio)
 {
 	m_dDissolveRatio = ratio;
@@ -719,6 +748,7 @@ Fl_Menu_Item ImpressionistUI::menuitems[] = {
 		{ "&Video...",		FL_ALT + 'v', (Fl_Callback*)ImpressionistUI::cb_videoDialog },
 		{ "&Convolution...",FL_ALT + 'c', (Fl_Callback*)ImpressionistUI::cb_convDialog },
 		{ "&RGB Setting",	FL_ALT + 'w', (Fl_Callback*)ImpressionistUI::cb_rgbSetting },
+		{ "&Brush RGB Setting",	FL_ALT + 'k', (Fl_Callback*)ImpressionistUI::cb_brushRGBsetting },
 		{ 0 },
 
 	{ 0 }
@@ -786,6 +816,9 @@ ImpressionistUI::ImpressionistUI() {
 	m_dRed = 0.00;
 	m_dGreen = 0.00;
 	m_dBlue = 0.00;
+	m_nBrushColorR = 1.00;
+	m_nBrushColorG = 1.00;
+	m_nBrushColorB = 1.00;
 	m_bRandAutoPaintSize = false;
 	m_nAutoPaintSpace = 1;
 	m_bNormalizedKernel = false;
@@ -988,4 +1021,9 @@ ImpressionistUI::ImpressionistUI() {
 		m_kernelApplyButton->callback(cb_kernel_apply);
 	m_ConvDialog->end();
 
+	m_BrushRGBDialog=new Fl_Window(430, 325, "Brush RGB Setting Dialog");
+	m_BrushColorChooser = new Fl_Color_Chooser(20, 20, 300,250, "Color Chooser");
+	m_BrushColorChooser->user_data((void*)(this));
+	m_BrushColorChooser->rgb(m_nBrushColorR, m_nBrushColorG, m_nBrushColorB);
+	m_BrushColorChooser->callback(cb_brushRGBchooser);
 }
