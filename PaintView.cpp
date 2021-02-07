@@ -151,8 +151,10 @@ void PaintView::draw()
 			break;
 		case RGBSET:
 			m_pDoc->updatePrev();
-			RestoreContent();
+			m_pDoc->undo();
 			rgbDo(m_pDoc->m_pUI->getRed(), m_pDoc->m_pUI->getGreen(), m_pDoc->m_pUI->getBlue());
+			SaveCurrentContent();
+			RestoreContent();
 			break;
 		case CONV:
 			m_pDoc->updatePrev();

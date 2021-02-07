@@ -177,7 +177,7 @@ int ImpressionistDoc::loadImage(char *iname)
 	if (m_ucGradientImg)	delete[] m_ucGradientImg;
 	if (m_ucEdgeImg)		delete[] m_ucEdgeImg;
 	if (m_ucAlphaImg)		delete[] m_ucAlphaImg;
-	if (m_ucDisplayMap)		delete[] m_ucDisplayMap;
+	
 	
 
 	m_ucBitmap		= data;
