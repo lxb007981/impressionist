@@ -34,6 +34,7 @@ public:
 	void	setBrushType(int type);			// called by the UI to set the brushType
 	void	setStrokeDirectionType(int type);			// called by the UI to set the brushType
 	void	SetUserGradient(bool flag);
+	void	SetEdgeClipping(bool flag);
 	int		getSize();						// get the UI size
 	int		getLineWidth();					// get the brush line width
 	int		getLineAngle();					// get the brush line angle
@@ -87,6 +88,7 @@ public:
 	GLubyte* GetDissolveImgPixel(int x, int y);
 	GLubyte* GetGradientImgPixel(int x, int y);
 	GLubyte* GetAlphaPixel(int x, int y);
+	GLubyte* GetEdgePixel(int x, int y);
 
 private:
 	char			m_imageName[256];

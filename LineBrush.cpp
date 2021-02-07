@@ -8,6 +8,7 @@
 #include "impressionistDoc.h"
 #include "impressionistUI.h"
 #include "LineBrush.h"
+#include <iostream>
 
 
 LineBrush::LineBrush(ImpressionistDoc* pDoc, char* name) :
@@ -48,14 +49,20 @@ void LineBrush::BrushMove(const Point source, const Point target)
 	default:
 		break;
 	}
-
+	Point leftEnd, rightEnd;
+	GLdouble offsetX = lineLength / 2 * cos(2 * PI / 360 * lineAngle);
+	GLdouble offsetY = lineLength / 2 * sin(2 * PI / 360 * lineAngle);
+	leftEnd = Point(target.x + offsetX, target.y + offsetY);
+	rightEnd = Point(target.x - offsetX, target.y - offsetY);
+	if (m_bEdgeClipping) {
+		leftEnd = edgeClip(target, lineLength / 2, lineAngle);
+		rightEnd = edgeClip(target, lineLength / 2, lineAngle + 180);
+	}
 	glLineWidth(lineWidth);
 	glBegin(GL_LINES);
 	SetColor(source);
-	GLdouble offsetX = lineLength / 2 * cos(2 * PI / 360 * lineAngle);
-	GLdouble offsetY = lineLength / 2 * sin(2 * PI / 360 * lineAngle);
-	glVertex2d(target.x + offsetX, target.y + offsetY);
-	glVertex2d(target.x - offsetX, target.y - offsetY);
+	glVertex2d(leftEnd.x, leftEnd.y);
+	glVertex2d(rightEnd.x, rightEnd.y);
 	glEnd();
 }
 
@@ -64,20 +71,44 @@ void LineBrush::BrushEnd(const Point source, const Point target)
 	// do nothing so far
 }
 
+Point LineBrush::edgeClip(const Point& target, GLdouble len, GLdouble angle)
+{
+	ImpressionistDoc* pDoc = GetDocument();
+	GLdouble rad = 2 * PI / 360 * angle;
+	int x, y;
+	
+	for (size_t i = 0; i < len; i++)
+	{
+		x = target.x + i * cos(rad);
+		y = target.y + i * sin(rad);
+		if (x <= 0 || y <= 0 || x >= pDoc->m_nWidth || y >= pDoc->m_nHeight) {
+			return Point(x, y);
+		}
+		GLubyte* p = pDoc->GetEdgePixel(x, y);
+		if (p[0] == 255) {
+			return Point(x, y);
+		}
+	}
+	x = target.x + len * cos(rad);
+	y = target.y + len * sin(rad);
+	return Point(x, y);
+}
+
 double LineBrush::computeGradAngle(const Point source, bool useUserGradient)
 {
 	std::vector<std::vector<double>>sourceMat(5, std::vector<double>(5, 0));
 	GLubyte* p;
+	ImpressionistDoc* m_pDoc = GetDocument();
 	for (int i = -2; i <= 2; i++)
 	{
 		for (int j = -2; j <= 2; j++)
 		{
 			
 			if (useUserGradient) {
-				p = GetDocument()->GetGradientImgPixel(source.x + i, source.y + j);
+				p = m_pDoc->GetGradientImgPixel(source.x + i, source.y + j);
 			}
 			else {
-				p = GetDocument()->GetOriginalPixel(source.x + i, source.y + j); 
+				p = m_pDoc->GetOriginalPixel(source.x + i, source.y + j);
 			}
 			sourceMat[i+2][j+2] = 0.299 * p[0] + 0.587 * p[1] + 0.144 * p[2];
 		}

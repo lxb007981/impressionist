@@ -58,6 +58,7 @@ protected:
 	ImpBrush::ImpBrush( ImpressionistDoc* pDoc = NULL, char* name = NULL );
 	int m_nStrokeDirectionType;
 	bool m_bUserGradient;
+	bool m_bEdgeClipping;
 public:
 	// The implementation of your brush should realize these virtual functions
 	virtual void BrushBegin( const Point source, const Point target ) = 0;
@@ -70,9 +71,9 @@ public:
 	// according to the source image and the position, determine the draw color
 	void SetColor(const Point source);
 	void SetStrokeDirection(int type);
-
 	void SetUserGradient(bool flag);
-
+	void SetEdgeClipping(bool flag);
+	
 	// get Doc to communicate with it
 	ImpressionistDoc* GetDocument( void );
 

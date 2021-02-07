@@ -20,6 +20,7 @@ public:
 	void BrushEnd(const Point source, const Point target);
 
 	char* BrushName(void);
+	Point edgeClip(const Point& target, GLdouble len, GLdouble angle);
 private:
 	Point lastCursor;
 	double computeGradAngle(const Point source, bool useUserGradient);
