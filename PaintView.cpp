@@ -151,7 +151,7 @@ void PaintView::draw()
 			break;
 		case RGBSET:
 			m_pDoc->updatePrev();
-			m_pDoc->undo();
+			
 			rgbDo(m_pDoc->m_pUI->getRed(), m_pDoc->m_pUI->getGreen(), m_pDoc->m_pUI->getBlue());
 			SaveCurrentContent();
 			RestoreContent();
@@ -245,13 +245,13 @@ void PaintView::rgbDo(double red, double green, double blue)
 {
 	int size = 1;
 	glPointSize(size);
-
+	
 	for (int i = 0; i < m_nWindowWidth; i+=size)
 	{
 		for (int j = 0; j < m_nWindowHeight; j+=size)
 		{
 			GLubyte color[3];
-			memcpy(color, m_pDoc->GetPaintingPixel(i, j), 3);
+			memcpy(color, m_pDoc->getpixelarray(i,j), 3);
 
 			GLubyte red1, blue1, green1;
 			if ((red + color[0]) >= 0 && (red + color[0]) <= 255)

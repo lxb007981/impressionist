@@ -252,6 +252,8 @@ void ImpressionistUI::cb_dissolveDialog(Fl_Menu_* o, void* v)
 void ImpressionistUI::cb_rgbSetting(Fl_Menu_* o, void* v)
 {
 	whoami(o)->m_RGBSettingDialog->show();
+	ImpressionistDoc* pDoc = whoami(o)->getDocument();
+	pDoc->setpixelarray();
 }
 void ImpressionistUI::cb_dissolve_upload(Fl_Widget* o, void* v)
 {

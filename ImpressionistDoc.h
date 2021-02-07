@@ -40,7 +40,9 @@ public:
 	int		getLineWidth();					// get the brush line width
 	int		getLineAngle();					// get the brush line angle
 	double	getAlpha();
-	void	setSize(int size);				// set the UI size
+	 GLubyte* getpixelarray(int x, int y);
+	void	setpixelarray();
+	void	setSize(int size);	// set the UI size
 	char*	getImageName();					// get the current image name
 	unsigned char* getDissolveImage();
 	int		getDissolveWidth();
@@ -59,6 +61,7 @@ public:
 					m_nDissolveHeight,
 					m_nAlphaWidth,
 					m_nAlphaHeight;
+	unsigned char*		m_pixelarray;
 
 	// Bitmaps for original image and painting.
 	unsigned char*	m_ucDisplayMap;

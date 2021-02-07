@@ -39,6 +39,7 @@ ImpressionistDoc::ImpressionistDoc()
 	m_ucEdgeImg			= nullptr;
 	m_ucAlphaImg		= nullptr;
 	m_ucDisplayMap		= nullptr;
+	m_pixelarray		= nullptr;
 
 
 	// create one instance of each brush
@@ -214,6 +215,7 @@ int ImpressionistDoc::loadImage(char *iname)
 	m_nPaintWidth	= width;
 	m_nHeight		= height;
 	m_nPaintHeight	= height;
+	m_pixelarray = new unsigned char[width * height * sizeof(unsigned char)*3];
 
 	// release old storage
 	if ( m_ucBitmap )		delete[] m_ucBitmap;
@@ -257,6 +259,12 @@ int ImpressionistDoc::loadDissolveImage(char* iname)
 		fl_alert("Can't load bitmap file");
 		return 0;
 	}
+}
+void ImpressionistDoc::setpixelarray()
+{
+
+			memcpy(m_pixelarray, m_ucPainting,3 * m_nWidth* m_nHeight);
+
 }
 
 int ImpressionistDoc::loadEdgeImage(char* iname)
@@ -384,6 +392,19 @@ GLubyte* ImpressionistDoc::GetPaintingPixel(int x, int y)
 		y = m_nPaintHeight - 1;
 
 	return (GLubyte*)(m_ucPainting + 3 * (y * m_nPaintWidth + x));
+}
+GLubyte* ImpressionistDoc::getpixelarray(int x, int y) 
+{
+	if (x < 0)
+		x = 0;
+	else if (x >= m_nPaintWidth)
+		x = m_nPaintWidth - 1;
+
+	if (y < 0)
+		y = 0;
+	else if (y >= m_nPaintHeight)
+		y = m_nPaintHeight - 1;
+	return (GLubyte*)(m_pixelarray + 3 * (y * m_nPaintWidth + x));
 }
 
 //----------------------------------------------------------------
