@@ -121,6 +121,11 @@ void ImpressionistDoc::SetUserGradient(bool flag)
 	m_pCurrentBrush->SetUserGradient(flag);
 }
 
+void ImpressionistDoc::SetEdgeClipping(bool flag)
+{
+	m_pCurrentBrush->SetEdgeClipping(flag);
+}
+
 
 //---------------------------------------------------------
 // Returns the size of the brush.
@@ -177,7 +182,6 @@ int ImpressionistDoc::loadImage(char *iname)
 	if (m_ucGradientImg)	delete[] m_ucGradientImg;
 	if (m_ucEdgeImg)		delete[] m_ucEdgeImg;
 	if (m_ucAlphaImg)		delete[] m_ucAlphaImg;
-	if (m_ucDisplayMap)		delete[] m_ucDisplayMap;
 	
 
 	m_ucBitmap		= data;
@@ -390,4 +394,19 @@ GLubyte* ImpressionistDoc::GetAlphaPixel(int x, int y)
 		y = m_nAlphaHeight - 1;
 
 	return (GLubyte*)(m_ucAlphaImg + 3 * (y * m_nAlphaWidth + x));
+}
+
+GLubyte* ImpressionistDoc::GetEdgePixel(int x, int y)
+{
+	if (x < 0)
+		x = 0;
+	else if (x >= m_nWidth)
+		x = m_nWidth - 1;
+
+	if (y < 0)
+		y = 0;
+	else if (y >= m_nHeight)
+		y = m_nHeight - 1;
+
+	return (GLubyte*)(m_ucEdgeImg + 3 * (y * m_nWidth + x));
 }

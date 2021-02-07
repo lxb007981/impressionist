@@ -18,7 +18,8 @@ ImpBrush::ImpBrush(ImpressionistDoc*	pDoc,
 					m_pDoc(pDoc), 
 					m_pBrushName(name),
 					m_nStrokeDirectionType(STROKE_SLIDER_RIGHT_MOUSE),
-					m_bUserGradient(false)
+					m_bUserGradient(false),
+					m_bEdgeClipping(false)
 {
 	rightStart = Point(0, 0);
 }
@@ -88,4 +89,9 @@ void ImpBrush::SetStrokeDirection(int type)
 void ImpBrush::SetUserGradient(bool flag)
 {
 	m_bUserGradient = flag;
+}
+
+void ImpBrush::SetEdgeClipping(bool flag)
+{
+	m_bEdgeClipping = flag;
 }

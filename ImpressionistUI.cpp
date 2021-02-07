@@ -302,7 +302,8 @@ void ImpressionistUI::cb_video_paint(Fl_Widget* o, void* v)
 
 void ImpressionistUI::cb_switchImage(Fl_Menu_* o, void* v)
 {
-	ImpressionistDoc* pDoc = whoami(o)->getDocument();
+	ImpressionistUI* m_pUI = whoami(o);
+	ImpressionistDoc* pDoc = m_pUI->getDocument();
 
 	int type = (int)v;
 	switch (type)
@@ -311,18 +312,21 @@ void ImpressionistUI::cb_switchImage(Fl_Menu_* o, void* v)
 		if (pDoc->m_ucBitmap)
 		{
 			pDoc->m_ucDisplayMap = pDoc->m_ucBitmap;
+			m_pUI->m_origView->refresh();
 		}
 		break;
 	case DISPLAY_EDGE:
 		if (pDoc->m_ucEdgeImg)
 		{
 			pDoc->m_ucDisplayMap = pDoc->m_ucEdgeImg;
+			m_pUI->m_origView->refresh();
 		}
 		break;
 	case DISPLAY_ANOTHER:
 		if (pDoc->m_ucGradientImg)
 		{
 			pDoc->m_ucDisplayMap = pDoc->m_ucGradientImg;
+			m_pUI->m_origView->refresh();
 		}
 		break;
 	default:
@@ -358,6 +362,14 @@ void ImpressionistUI::cb_user_alpha_upload(Fl_Widget* o, void* v)
 	if (bmpFile != NULL) {
 		pDoc->loadAlphaImg(bmpFile);
 	}
+}
+
+void ImpressionistUI::cb_enableEdgeClipping(Fl_Widget* o, void* v)
+{
+	ImpressionistUI* pUI = ((ImpressionistUI*)(o->user_data()));
+	ImpressionistDoc* pDoc = pUI->getDocument();
+	bool edgeClipping = bool(((Fl_Check_Button*)o)->value());
+	pDoc->SetEdgeClipping(edgeClipping);
 }
 
 void ImpressionistUI::cb_convDialog(Fl_Menu_* o, void* v)
@@ -468,6 +480,7 @@ void ImpressionistUI::cb_autoPaintEvent(Fl_Widget* o, void* v)
 	ImpressionistUI* pUI = ((ImpressionistUI*)(o->user_data()));
 	pUI->m_paintView->sendAutoPaintEvent();
 }
+
 void ImpressionistUI::cb_autoPaintSpaceSlides(Fl_Widget* o, void* v)
 {
 	((ImpressionistUI*)(o->user_data()))->m_nAutoPaintSpace = int(((Fl_Slider*)o)->value());
@@ -893,10 +906,13 @@ ImpressionistUI::ImpressionistUI() {
 		m_UserGradientCheckButton->callback(cb_enableUserGradient);
 
 		
-		m_UploadAlphaImgButton = new Fl_Button(10, 260, 160, 25, "&Upload Alpha Image");
+		m_UploadAlphaImgButton = new Fl_Button(10, 230, 160, 25, "&Upload Alpha Image");
 		m_UploadAlphaImgButton->user_data((void*)(this));
 		m_UploadAlphaImgButton->callback(cb_user_alpha_upload);
 
+		m_UserGradientCheckButton = new Fl_Check_Button(10, 260, 150, 25, "&Edge Clipping");
+		m_UserGradientCheckButton->user_data((void*)(this));
+		m_UserGradientCheckButton->callback(cb_enableEdgeClipping);
 
 	m_brushDialog->end();
 

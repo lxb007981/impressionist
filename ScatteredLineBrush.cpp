@@ -62,8 +62,16 @@ void ScatteredLineBrush::BrushMove(const Point source, const Point target)
 		int newBaseX = target.x + pointOffsetX, newBaseY = target.y + pointOffsetY;
 		GLdouble lineOffsetX = lineLength / 2 * cos(2 * PI / 360 * lineAngle);
 		GLdouble lineOffsetY = lineLength / 2 * sin(2 * PI / 360 * lineAngle);
-		glVertex2d(newBaseX + lineOffsetX, newBaseY + lineOffsetY);
-		glVertex2d(newBaseX - lineOffsetX, newBaseY - lineOffsetY);
+
+		Point leftEnd, rightEnd;
+		leftEnd = Point(newBaseX + lineOffsetX, newBaseY + lineOffsetY);
+		rightEnd = Point(newBaseX - lineOffsetX, newBaseY - lineOffsetY);
+		if (m_bEdgeClipping) {
+			leftEnd = edgeClip(Point(newBaseX, newBaseY), lineLength / 2, lineAngle);
+			rightEnd = edgeClip(Point(newBaseX, newBaseY), lineLength / 2, lineAngle + 180);
+		}
+		glVertex2d(leftEnd.x, leftEnd.y);
+		glVertex2d(rightEnd.x, rightEnd.y);
 		glEnd();
 	}
 }
@@ -71,6 +79,29 @@ void ScatteredLineBrush::BrushMove(const Point source, const Point target)
 void ScatteredLineBrush::BrushEnd(const Point source, const Point target)
 {
 	// do nothing so far
+}
+
+Point ScatteredLineBrush::edgeClip(const Point& target, GLdouble len, GLdouble angle)
+{
+	ImpressionistDoc* pDoc = GetDocument();
+	GLdouble rad = 2 * PI / 360 * angle;
+	int x, y;
+
+	for (size_t i = 0; i < len; i++)
+	{
+		x = target.x + i * cos(rad);
+		y = target.y + i * sin(rad);
+		if (x <= 0 || y <= 0 || x >= pDoc->m_nWidth || y >= pDoc->m_nHeight) {
+			return Point(x, y);
+		}
+		GLubyte* p = pDoc->GetEdgePixel(x, y);
+		if (p[0] == 255) {
+			return Point(x, y);
+		}
+	}
+	x = target.x + len * cos(rad);
+	y = target.y + len * sin(rad);
+	return Point(x, y);
 }
 
 double ScatteredLineBrush::computeGradAngle(const Point source, bool useUserGradient)

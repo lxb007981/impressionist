@@ -159,12 +159,14 @@ private:
 	static void cb_user_edge_upload(Fl_Menu_* o, void* v);
 	static void cb_user_gradient_upload(Fl_Menu_* o, void* v);
 	static void cb_user_alpha_upload(Fl_Widget* o, void* v);
+
+	static void cb_enableEdgeClipping(Fl_Widget* o, void* v);
+
 	static void cb_convDialog(Fl_Menu_* o, void* v);
 	static void cb_input_kernel(Fl_Widget* o, void* v);
 	static void cb_enable_normalized_kernel(Fl_Widget* o, void* v);
 	static void cb_kernel_apply(Fl_Widget* o, void* v);
 
-	
 	static void cb_rgb_do(Fl_Widget* o, void* v);
 
 };
