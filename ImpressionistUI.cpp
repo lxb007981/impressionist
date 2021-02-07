@@ -363,6 +363,18 @@ void ImpressionistUI::cb_enableEdgeClipping(Fl_Widget* o, void* v)
 	bool edgeClipping = bool(((Fl_Check_Button*)o)->value());
 	pDoc->SetEdgeClipping(edgeClipping);
 }
+
+void ImpressionistUI::cb_edgeThresholdSlides(Fl_Widget* o, void* v)
+{
+	((ImpressionistUI*)(o->user_data()))->m_nEdgeThreshold = int(((Fl_Slider*)o)->value());
+}
+
+void ImpressionistUI::cb_detectEdge(Fl_Widget* o, void* v)
+{
+	ImpressionistUI* pUI = ((ImpressionistUI*)(o->user_data()));
+	pUI->getDocument()->detectEdge(pUI->m_nEdgeThreshold);
+}
+
 void ImpressionistUI::cb_brushRGBsetting(Fl_Menu_* o, void* v)
 {
 	whoami(o)->m_BrushRGBDialog->show();
@@ -833,6 +845,7 @@ ImpressionistUI::ImpressionistUI() {
 	m_bRandAutoPaintSize = false;
 	m_nAutoPaintSpace = 1;
 	m_bNormalizedKernel = false;
+	m_nEdgeThreshold = 100;
 	m_ConvKernel = new char[1000];
 	memset(m_ConvKernel, 0, 1000);
 	strcpy(m_ConvKernel, "0 0 0 0 1.00 0 0 0 0");
@@ -941,9 +954,27 @@ ImpressionistUI::ImpressionistUI() {
 		m_UploadAlphaImgButton->user_data((void*)(this));
 		m_UploadAlphaImgButton->callback(cb_user_alpha_upload);
 
-		m_UserGradientCheckButton = new Fl_Check_Button(10, 260, 150, 25, "&Edge Clipping");
-		m_UserGradientCheckButton->user_data((void*)(this));
-		m_UserGradientCheckButton->callback(cb_enableEdgeClipping);
+		m_enableEdgeClippingButton = new Fl_Check_Button(5, 260, 110, 25, "&Edge Clipping");
+		m_enableEdgeClippingButton->user_data((void*)(this));
+		m_enableEdgeClippingButton->callback(cb_enableEdgeClipping);
+
+		m_edgeThresholdSlider = new Fl_Value_Slider(215, 260, 120, 20, "Edge Threshold");
+		m_edgeThresholdSlider->user_data((void*)(this));	// record self to be used by static callback functions
+		m_edgeThresholdSlider->type(FL_HOR_NICE_SLIDER);
+		m_edgeThresholdSlider->labelfont(FL_COURIER);
+		m_edgeThresholdSlider->labelsize(12);
+		m_edgeThresholdSlider->minimum(0);
+		m_edgeThresholdSlider->maximum(500);
+		m_edgeThresholdSlider->step(10);
+		m_edgeThresholdSlider->value(m_nEdgeThreshold);
+		m_edgeThresholdSlider->align(FL_ALIGN_LEFT);
+		m_edgeThresholdSlider->callback(cb_edgeThresholdSlides);
+
+		m_detectEdgeButton = new Fl_Button(345, 260, 50, 25, "&Detect");
+		m_detectEdgeButton->user_data((void*)(this));
+		m_detectEdgeButton->callback(cb_detectEdge);
+
+
 
 	m_brushDialog->end();
 

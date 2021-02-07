@@ -56,9 +56,12 @@ public:
 	Fl_Button*          m_ClearCanvasButton;
 	Fl_Slider*			m_AutoPaintSpaceSlider;
 	Fl_Button*			m_AutoPaintButton;
-	Fl_Check_Button*			m_EnableRandomizedAutoPaintSizeButton;
-	Fl_Check_Button*			m_UserGradientCheckButton;
-	
+	Fl_Check_Button*	m_EnableRandomizedAutoPaintSizeButton;
+	Fl_Check_Button*	m_UserGradientCheckButton;
+	Fl_Check_Button*	m_enableEdgeClippingButton;
+
+	Fl_Slider*			m_edgeThresholdSlider;
+	Fl_Button*			m_detectEdgeButton;
 	Fl_Button*			m_UploadAlphaImgButton;
 	Fl_Button*			m_Swap;
 	Fl_Button*			m_DissolveButton;
@@ -121,6 +124,7 @@ private:
 	double  m_nBrushColorB;
 	double	m_dDissolveRatio;
 	int		m_nAutoPaintSpace;
+	int		m_nEdgeThreshold;
 	bool	m_bRandAutoPaintSize;
 	bool	m_bNormalizedKernel;
 	char*	m_ConvKernel;
@@ -172,7 +176,9 @@ private:
 	static void cb_user_alpha_upload(Fl_Widget* o, void* v);
 
 	static void cb_enableEdgeClipping(Fl_Widget* o, void* v);
-
+	static void cb_edgeThresholdSlides(Fl_Widget* o, void* v);
+	static void cb_detectEdge(Fl_Widget* o, void* v);
+	
 	static void cb_convDialog(Fl_Menu_* o, void* v);
 	static void cb_input_kernel(Fl_Widget* o, void* v);
 	static void cb_enable_normalized_kernel(Fl_Widget* o, void* v);

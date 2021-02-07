@@ -126,6 +126,47 @@ void ImpressionistDoc::SetEdgeClipping(bool flag)
 	m_pCurrentBrush->SetEdgeClipping(flag);
 }
 
+void ImpressionistDoc::detectEdge(int threshold)
+{
+	if (!m_ucEdgeImg) {
+		m_ucEdgeImg = new GLubyte[3 * m_nHeight * m_nWidth];
+	}
+	else {
+		memset(m_ucEdgeImg, 0, 3 * m_nHeight * m_nWidth);
+	}
+	std::vector<std::vector<double>>&& gaussian = ConvolutionUtils::getGaussian(5);
+	std::vector<std::vector<double>>sobelX{ {-1,0,1},{-2,0,2},{-1,0,1} };
+	std::vector<std::vector<double>>sobelY{ {1,2,1},{0,0,0},{-1,-2,-1} };
+	std::vector<std::vector<double>>sourceMat(m_nWidth, std::vector<double>(m_nHeight, 0));
+	GLubyte* p;
+	for (size_t i = 0; i < m_nWidth; i++)
+	{
+		for (size_t j = 0; j < m_nHeight; j++)
+		{
+			p = (GLubyte*)(m_ucBitmap + 3 * (j * m_nWidth + i));
+			sourceMat[i][j] = 0.2989 * p[0] + 0.5870 * p[1] + 0.1140 * p[2];
+		}
+	}
+	std::vector<std::vector<double>>&& smoothedSource = ConvolutionUtils::applyKernelNonSquare(sourceMat, gaussian);
+	auto&& yGrad = ConvolutionUtils::applyKernelNonSquare(smoothedSource, sobelY);
+	auto&& xGrad = ConvolutionUtils::applyKernelNonSquare(smoothedSource, sobelX);
+	double edge;
+	for (size_t i = 0; i < m_nWidth; i++)
+	{
+		for (size_t j = 0; j < m_nHeight; j++)
+		{
+			edge = sqrt(xGrad[i][j] * xGrad[i][j] + yGrad[i][j] * yGrad[i][j]);
+			if (edge > threshold) {
+				p = (GLubyte*)(m_ucEdgeImg + 3 * (j * m_nWidth + i));
+				p[0] = 255;
+				p[1] = 255;
+				p[2] = 255;
+			}
+		}
+	}
+	m_pUI->m_origView->refresh();
+}
+
 
 //---------------------------------------------------------
 // Returns the size of the brush.
@@ -205,7 +246,7 @@ int ImpressionistDoc::loadImage(char *iname)
 	m_pUI->m_paintView->resizeWindow(width, height);	
 	m_pUI->m_paintView->refresh();
 
-
+	detectEdge(100);
 	return 1;
 }
 

@@ -35,6 +35,7 @@ public:
 	void	setStrokeDirectionType(int type);			// called by the UI to set the brushType
 	void	SetUserGradient(bool flag);
 	void	SetEdgeClipping(bool flag);
+	void	detectEdge(int threshold);
 	int		getSize();						// get the UI size
 	int		getLineWidth();					// get the brush line width
 	int		getLineAngle();					// get the brush line angle
