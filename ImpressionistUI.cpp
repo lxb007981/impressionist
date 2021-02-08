@@ -254,6 +254,7 @@ void ImpressionistUI::cb_rgbSetting(Fl_Menu_* o, void* v)
 	whoami(o)->m_RGBSettingDialog->show();
 	ImpressionistDoc* pDoc = whoami(o)->getDocument();
 	pDoc->setpixelarray();
+	pDoc->m_pUI->setRGB(0, 0, 0);
 }
 void ImpressionistUI::cb_dissolve_upload(Fl_Widget* o, void* v)
 {
@@ -718,7 +719,7 @@ void ImpressionistUI::setAlpha(double alpha)
 {
 	m_dAlpha = alpha;
 
-	if (m_dAlpha <= 1.00)
+	if (m_dAlpha <= 1.00&&m_dAlpha>=0)
 		m_AlphaSlider->value(m_dAlpha);
 }
 void ImpressionistUI::setRGB(double red, double green, double blue) 

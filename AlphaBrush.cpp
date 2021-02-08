@@ -36,19 +36,24 @@ void AlphaBrush::BrushMove(const Point source, const Point target)
 	}
 	glBegin(GL_POINTS);
 	glPointSize(1);
-	int baseX = target.x - pDoc->m_nAlphaWidth / 2;
-	int baseY = target.y - pDoc->m_nAlphaHeight / 2;
+	int baseX = target.x - (pDoc->m_nAlphaWidth / 2);
+	int baseY = target.y -( pDoc->m_nAlphaHeight / 2);
+	float	OriginAlpha= pDoc->m_pUI->getAlpha();
+
 	for (int i = 0; i < pDoc->m_nAlphaWidth; ++i)
 	{
 		for (int j = 0; j < pDoc->m_nAlphaHeight; ++j)
 		{
-			GLubyte* p = pDoc->GetAlphaPixel(i, j);
-			double alpha = ((double)p[0] + (double)p[1] + (double)p[2]) / 765.0f;
+			
+			GLubyte* p = new GLubyte[4];
+			memcpy(p, pDoc->GetAlphaPixel(i, j), 3);
+			double alpha = (p[0] + p[1] + p[2]) / 765.0f;
 			pDoc->m_pUI->setAlpha(alpha);
 			SetColor(source);
 			glVertex2d(baseX + i, baseY + j);
 		}
 	}
+	pDoc->m_pUI->setAlpha(OriginAlpha);
 	glEnd();
 }
 
