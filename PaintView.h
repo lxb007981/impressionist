@@ -38,7 +38,7 @@ public:
 	void sendAutoPaintEvent();
 	void sendDissolveEvent();
 	void send_RGB_SettingEvent();
-	void rgbDo(double red, double green, double blue);
+	void adjustPaintingRGB(double red, double green, double blue);
 	void sendConvEvent();
 	ImpressionistDoc *m_pDoc;
 

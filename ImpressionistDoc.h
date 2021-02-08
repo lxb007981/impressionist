@@ -40,8 +40,7 @@ public:
 	int		getLineWidth();					// get the brush line width
 	int		getLineAngle();					// get the brush line angle
 	double	getAlpha();
-	 GLubyte* getpixelarray(int x, int y);
-	void	setpixelarray();
+	void	updatePaintingCopy();
 	void	setSize(int size);	// set the UI size
 	char*	getImageName();					// get the current image name
 	unsigned char* getDissolveImage();
@@ -61,7 +60,6 @@ public:
 					m_nDissolveHeight,
 					m_nAlphaWidth,
 					m_nAlphaHeight;
-	unsigned char*		m_pixelarray;
 
 	// Bitmaps for original image and painting.
 	unsigned char*	m_ucDisplayMap;
@@ -72,7 +70,7 @@ public:
 	unsigned char*	m_ucGradientImg;
 	unsigned char*	m_ucEdgeImg;
 	unsigned char*	m_ucAlphaImg;
-
+	unsigned char*	m_ucPaintingCopy;
 
 	// The current active brush.
 	ImpBrush*			m_pCurrentBrush;	
@@ -94,6 +92,7 @@ public:
 	GLubyte* GetGradientImgPixel(int x, int y);
 	GLubyte* GetAlphaPixel(int x, int y);
 	GLubyte* GetEdgePixel(int x, int y);
+	GLubyte* GetPaintingCopyPixel(int x, int y);
 
 private:
 	char			m_imageName[256];

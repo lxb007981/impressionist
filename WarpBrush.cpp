@@ -10,7 +10,6 @@
 #include "impressionistUI.h"
 #include "WarpBrush.h"
 
-extern float frand();
 
 WarpBrush::WarpBrush(ImpressionistDoc* pDoc, char* name) :
 	ImpBrush(pDoc, name), lastPoint(Point(0,0))
@@ -37,16 +36,15 @@ void WarpBrush::BrushMove(const Point source, const Point target)
 	if (target.x == lastPoint.x && target.y == lastPoint.y) {
 		return;
 	}
-	GLubyte* newCanvas = new GLubyte[(2 * radius) * (2 * radius) * 3];
-	memset(newCanvas, 0, (2 * radius) * (2 * radius) * 3);
-	GLubyte* srcP, *dstP;
+	std::vector<GLubyte>newCanvas((2 * radius) * (2 * radius) * 3, 0);
+	GLubyte* srcP;
 	Point movementVector(target.x - lastPoint.x, target.y - lastPoint.y);
 	for (int i = -radius; i < radius; i++)
 	{
 		for (int j = -radius; j < radius; j++) 
 		{
 			devianceSqaure = i * i + j * j;
-			dstP = newCanvas + 3 * ((i + radius) * (radius * 2) + (j + radius));
+			size_t newCanvasBase =  3 * ((i + radius) * (radius * 2) + (j + radius));
 			if (devianceSqaure <= radiusSquare) {
 				double ratio = (double)devianceSqaure / (double)radiusSquare;
 				int newSourceX = lastPoint.x + ratio * movementVector.x + i;
@@ -56,7 +54,9 @@ void WarpBrush::BrushMove(const Point source, const Point target)
 			else {
 				srcP = pDoc->GetPaintingPixel(target.x + i, target.y + j);
 			}
-			memcpy(dstP, srcP, 3);
+			newCanvas[newCanvasBase] = srcP[0];
+			newCanvas[newCanvasBase + 1] = srcP[1];
+			newCanvas[newCanvasBase + 2] = srcP[2];
 		}
 	}
 
@@ -65,12 +65,13 @@ void WarpBrush::BrushMove(const Point source, const Point target)
 		for (int j = -radius; j < radius; j++)
 		{
 			srcP = pDoc->GetPaintingPixel(target.x + i, target.y + j);
-			dstP = newCanvas + 3 * ((i + radius) * (radius * 2) + (j + radius));
-			memcpy(srcP,dstP, 3);
+			size_t newCanvasBase =  3 * ((i + radius) * (radius * 2) + (j + radius));
+			srcP[0] = newCanvas[newCanvasBase];
+			srcP[1] = newCanvas[newCanvasBase + 1];
+			srcP[2] = newCanvas[newCanvasBase + 2];
 		}
 	}
 	pDoc->m_pUI->m_paintView->RestoreContent();
-	delete[] newCanvas;
 	lastPoint = target;
 }
 

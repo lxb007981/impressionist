@@ -249,11 +249,11 @@ void ImpressionistUI::cb_dissolveDialog(Fl_Menu_* o, void* v)
 {
 	whoami(o)->m_DissolveDialog->show();
 }
-void ImpressionistUI::cb_rgbSetting(Fl_Menu_* o, void* v)
+void ImpressionistUI::cb_paintingRGBDialog(Fl_Menu_* o, void* v)
 {
 	whoami(o)->m_RGBSettingDialog->show();
 	ImpressionistDoc* pDoc = whoami(o)->getDocument();
-	pDoc->setpixelarray();
+	pDoc->updatePaintingCopy();
 }
 void ImpressionistUI::cb_dissolve_upload(Fl_Widget* o, void* v)
 {
@@ -773,7 +773,7 @@ Fl_Menu_Item ImpressionistUI::menuitems[] = {
 		{ "&Dissolve...",	FL_ALT + 'd', (Fl_Callback*)ImpressionistUI::cb_dissolveDialog },
 		{ "&Video...",		FL_ALT + 'v', (Fl_Callback*)ImpressionistUI::cb_videoDialog },
 		{ "&Convolution...",FL_ALT + 'c', (Fl_Callback*)ImpressionistUI::cb_convDialog },
-		{ "&RGB Setting",	FL_ALT + 'w', (Fl_Callback*)ImpressionistUI::cb_rgbSetting },
+		{ "&RGB Setting",	FL_ALT + 'w', (Fl_Callback*)ImpressionistUI::cb_paintingRGBDialog },
 		{ 0 },
 
 	{ 0 }
