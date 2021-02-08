@@ -47,7 +47,10 @@ PaintView::PaintView(int			x,
 
 
 void PaintView::draw()
-{
+{/*
+ * If double-buffering is enabled in the window, the back and front buffers
+ * are swapped after this function is completed.
+ */
 	#ifndef MESA
 	// To avoid flicker on some machines.
 	glDrawBuffer(GL_FRONT_AND_BACK);
@@ -481,7 +484,7 @@ void PaintView::SaveCurrentContent()
 				  m_nDrawHeight, 
 				  GL_RGB, 
 				  GL_UNSIGNED_BYTE, 
-				  m_pPaintBitstart );
+				  m_pPaintBitstart );//read GL_FRONT buffer to m_pPaintBitstart
 }
 
 
@@ -498,7 +501,7 @@ void PaintView::RestoreContent()
 				  m_nDrawHeight, 
 				  GL_RGB, 
 				  GL_UNSIGNED_BYTE, 
-				  m_pPaintBitstart);
+				  m_pPaintBitstart);//write m_pPaintBitstart to GL_BACK buffer
 
 //	glDrawBuffer(GL_FRONT);
 }

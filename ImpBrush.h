@@ -21,6 +21,7 @@ enum
 	BRUSH_BLUR,
 	BRUSH_SHARPEN,
 	BRUSH_ALPHA,
+	BRUSH_WARP,
 	NUM_BRUSH_TYPE // Make sure this stays at the end!
 };
 enum
