@@ -1,4 +1,4 @@
-//
+﻿//
 // WarpBrush.h
 //
 // The header file for Warp Brush. 
@@ -8,6 +8,7 @@
 #define WARPBRUSH_H	
 
 #include "ImpBrush.h"
+#include <cmath>
 
 class WarpBrush : public ImpBrush
 {

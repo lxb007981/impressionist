@@ -11,6 +11,7 @@
 #include "WarpBrush.h"
 
 
+
 WarpBrush::WarpBrush(ImpressionistDoc* pDoc, char* name) :
 	ImpBrush(pDoc, name), lastPoint(Point(0,0))
 {
