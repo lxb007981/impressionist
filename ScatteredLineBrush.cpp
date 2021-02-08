@@ -86,12 +86,12 @@ Point ScatteredLineBrush::edgeClip(const Point& target, GLdouble len, GLdouble a
 	ImpressionistDoc* pDoc = GetDocument();
 	GLdouble rad = 2 * PI / 360 * angle;
 	int x, y;
-
+	int width = pDoc->m_nWidth, height = pDoc->m_nHeight;
 	for (size_t i = 0; i < len; i++)
 	{
 		x = target.x + i * cos(rad);
 		y = target.y + i * sin(rad);
-		if (x <= 0 || y <= 0 || x >= pDoc->m_nWidth || y >= pDoc->m_nHeight) {
+		if (x <= 0 || y <= 0 || x >= width || y >= height) {
 			return Point(x, y);
 		}
 		GLubyte* p = pDoc->GetEdgePixel(x, y);

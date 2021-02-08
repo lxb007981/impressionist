@@ -163,7 +163,7 @@ private:
 	static void cb_swap(Fl_Menu_* o, void* v);
 	static void cb_dissolveDialog(Fl_Menu_* o, void* v);
 	static void cb_brushRGBsetting(Fl_Menu_* o, void* v);
-	static void cb_rgbSetting(Fl_Menu_* o, void* v);
+	static void cb_paintingRGBDialog(Fl_Menu_* o, void* v);
 	static void cb_dissolve_upload(Fl_Widget* o, void* v);
 	static void cb_dissolve(Fl_Widget* o, void* v);
 	static void cb_videoDialog(Fl_Menu_* o, void* v);

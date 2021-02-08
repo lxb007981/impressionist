@@ -40,7 +40,7 @@ ImpressionistDoc::ImpressionistDoc()
 	m_ucEdgeImg			= nullptr;
 	m_ucAlphaImg		= nullptr;
 	m_ucDisplayMap		= nullptr;
-	m_pixelarray		= nullptr;
+	m_ucPaintingCopy	= nullptr;	//for rgb adjustment
 
 
 	// create one instance of each brush
@@ -158,9 +158,10 @@ void ImpressionistDoc::detectEdge(int threshold)
 	{
 		for (size_t j = 0; j < m_nHeight; j++)
 		{
+			p = (GLubyte*)(m_ucEdgeImg + 3 * (j * m_nWidth + i));
+			memset(p, 0, 3);
 			edge = sqrt(xGrad[i][j] * xGrad[i][j] + yGrad[i][j] * yGrad[i][j]);
 			if (edge > threshold) {
-				p = (GLubyte*)(m_ucEdgeImg + 3 * (j * m_nWidth + i));
 				p[0] = 255;
 				p[1] = 255;
 				p[2] = 255;
@@ -217,7 +218,6 @@ int ImpressionistDoc::loadImage(char *iname)
 	m_nPaintWidth	= width;
 	m_nHeight		= height;
 	m_nPaintHeight	= height;
-	m_pixelarray = new unsigned char[width * height * sizeof(unsigned char)*3];
 
 	// release old storage
 	DESTROY(m_ucBitmap);
@@ -227,17 +227,20 @@ int ImpressionistDoc::loadImage(char *iname)
 	DESTROY(m_ucGradientImg);
 	DESTROY(m_ucEdgeImg);
 	DESTROY(m_ucAlphaImg);
-
+	DESTROY(m_ucPaintingCopy);
 
 	m_ucBitmap		= data;
 	m_ucDisplayMap	= m_ucBitmap;
 	// allocate space for draw view
-	m_ucPainting = new unsigned char[width * height * 3];
+	m_ucPainting	 = new unsigned char[width * height * 3];
 	m_ucPaintingPrev = new unsigned char[width * height * 3];
+	m_ucPaintingCopy = new unsigned char[width * height * 3];
+
 	memset(m_ucPainting, 0, width * height * 3);
 	memset(m_ucPaintingPrev, 0, width * height * 3);
+	memset(m_ucPaintingCopy, 0, width * height * 3);
 
-	m_pUI->m_mainWindow->resize(m_pUI->m_mainWindow->x(), 
+	m_pUI->m_mainWindow->resize(m_pUI->m_mainWindow->x(),
 								m_pUI->m_mainWindow->y(), 
 								width*2, 
 								height+25);
@@ -262,11 +265,9 @@ int ImpressionistDoc::loadDissolveImage(char* iname)
 		return 0;
 	}
 }
-void ImpressionistDoc::setpixelarray()
+void ImpressionistDoc::updatePaintingCopy()
 {
-
-			memcpy(m_pixelarray, m_ucPainting,3 * m_nWidth* m_nHeight);
-
+	memcpy(m_ucPaintingCopy, m_ucPainting,3 * m_nWidth* m_nHeight);
 }
 
 int ImpressionistDoc::loadEdgeImage(char* iname)
@@ -349,6 +350,7 @@ void ImpressionistDoc::swap()
 	unsigned char* m_tmp = m_ucPainting;
 	m_ucPainting = m_ucBitmap;
 	m_ucBitmap = m_tmp;
+	m_ucDisplayMap = m_ucBitmap;
 	m_pUI->m_paintView->refresh();
 	m_pUI->m_origView->refresh();
 }
@@ -395,7 +397,7 @@ GLubyte* ImpressionistDoc::GetPaintingPixel(int x, int y)
 
 	return (GLubyte*)(m_ucPainting + 3 * (y * m_nPaintWidth + x));
 }
-GLubyte* ImpressionistDoc::getpixelarray(int x, int y) 
+GLubyte* ImpressionistDoc::GetPaintingCopyPixel(int x, int y) 
 {
 	if (x < 0)
 		x = 0;
@@ -406,7 +408,7 @@ GLubyte* ImpressionistDoc::getpixelarray(int x, int y)
 		y = 0;
 	else if (y >= m_nPaintHeight)
 		y = m_nPaintHeight - 1;
-	return (GLubyte*)(m_pixelarray + 3 * (y * m_nPaintWidth + x));
+	return (GLubyte*)(m_ucPaintingCopy + 3 * (y * m_nPaintWidth + x));
 }
 
 void ImpressionistDoc::SetPaintingPixel(int x, int y, GLubyte* color)

@@ -1,16 +1,16 @@
 ﻿//
-// WarpBrush.h
+// WarpBrush.h
 //
-// The header file for Warp Brush. 
+// The header file for Warp Brush. 
 //
 
 #ifndef WARPBRUSH_H
-#define WARPBRUSH_H
+#define WARPBRUSH_H	
 
 #include "ImpBrush.h"
 #include <cmath>
 
-class WarpBrush:public ImpBrush
+class WarpBrush : public ImpBrush
 {
 public:
 	WarpBrush(ImpressionistDoc* pDoc = NULL, char* name = NULL);
@@ -19,6 +19,8 @@ public:
 	void BrushMove(const Point source, const Point target);
 	void BrushEnd(const Point source, const Point target);
 	char* BrushName(void);
+private:
+	Point lastPoint;
 };
 
 #endif

@@ -47,7 +47,10 @@ PaintView::PaintView(int			x,
 
 
 void PaintView::draw()
-{
+{/*
+ * If double-buffering is enabled in the window, the back and front buffers
+ * are swapped after this function is completed.
+ */
 	#ifndef MESA
 	// To avoid flicker on some machines.
 	glDrawBuffer(GL_FRONT_AND_BACK);
@@ -151,8 +154,7 @@ void PaintView::draw()
 			break;
 		case RGBSET:
 			m_pDoc->updatePrev();
-			
-			rgbDo(m_pDoc->m_pUI->getRed(), m_pDoc->m_pUI->getGreen(), m_pDoc->m_pUI->getBlue());
+			adjustPaintingRGB(m_pDoc->m_pUI->getRed(), m_pDoc->m_pUI->getGreen(), m_pDoc->m_pUI->getBlue());
 			SaveCurrentContent();
 			RestoreContent();
 			break;
@@ -241,7 +243,7 @@ void PaintView::resizeWindow(int width, int height)
 {
 	resize(x(), y(), width, height);
 }
-void PaintView::rgbDo(double red, double green, double blue)
+void PaintView::adjustPaintingRGB(double red, double green, double blue)
 {
 	int size = 1;
 	glPointSize(size);
@@ -251,7 +253,7 @@ void PaintView::rgbDo(double red, double green, double blue)
 		for (int j = 0; j < m_nWindowHeight; j+=size)
 		{
 			GLubyte color[3];
-			memcpy(color, m_pDoc->getpixelarray(i,j), 3);
+			memcpy(color, m_pDoc->GetPaintingCopyPixel(i,j), 3);
 
 			GLubyte red1, blue1, green1;
 			if ((red + color[0]) >= 0 && (red + color[0]) <= 255)
@@ -481,7 +483,7 @@ void PaintView::SaveCurrentContent()
 				  m_nDrawHeight, 
 				  GL_RGB, 
 				  GL_UNSIGNED_BYTE, 
-				  m_pPaintBitstart );
+				  m_pPaintBitstart );//read GL_FRONT buffer to m_pPaintBitstart
 }
 
 
@@ -498,7 +500,7 @@ void PaintView::RestoreContent()
 				  m_nDrawHeight, 
 				  GL_RGB, 
 				  GL_UNSIGNED_BYTE, 
-				  m_pPaintBitstart);
+				  m_pPaintBitstart);//write m_pPaintBitstart to GL_BACK buffer
 
 //	glDrawBuffer(GL_FRONT);
 }
