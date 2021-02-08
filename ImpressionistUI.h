@@ -42,6 +42,7 @@ public:
 	Fl_Window*			m_BrushRGBDialog;
 	Fl_Input*			m_ConvInput;
 	Fl_Window*			m_RGBSettingDialog;
+	Fl_Window*			m_PaintlyDialog;
 	Fl_Choice*			m_BrushTypeChoice;
 	Fl_Choice*			m_StrokeDirectionChoice;
 	Fl_Color_Chooser*	m_BrushColorChooser;
@@ -184,8 +185,9 @@ private:
 	static void cb_enable_normalized_kernel(Fl_Widget* o, void* v);
 	static void cb_kernel_apply(Fl_Widget* o, void* v);
 	static void cb_brushRGBchooser(Fl_Widget* o, void* v);
-	
 
+	static void cb_paintlyDialog(Fl_Menu_* o, void* v);
+	
 
 };
 

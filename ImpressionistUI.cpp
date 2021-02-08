@@ -549,6 +549,10 @@ void  ImpressionistUI::cb_brushRGBchooser(Fl_Widget* o, void* v)
 
 
 }
+void ImpressionistUI::cb_paintlyDialog(Fl_Menu_* o, void* v)
+{
+	whoami(o)->m_PaintlyDialog->show();
+}
 //---------------------------------- per instance functions --------------------------------------
 
 //------------------------------------------------
@@ -755,6 +759,7 @@ Fl_Menu_Item ImpressionistUI::menuitems[] = {
 		{ "&Brushes...",	FL_ALT + 'b', (Fl_Callback *)ImpressionistUI::cb_brushes }, 
 		{ "&Clear Canvas",	FL_ALT + 'c', (Fl_Callback *)ImpressionistUI::cb_clear_canvas, 0, FL_MENU_DIVIDER },
 		{ "&Colors",		FL_ALT + 'k', (Fl_Callback*)ImpressionistUI::cb_brushRGBsetting },
+		{ "&Paintly",		FL_ALT + 'p', (Fl_Callback*)ImpressionistUI::cb_paintlyDialog },
 		{ "&Load Edge Image...",	FL_ALT + 'e', (Fl_Callback*)ImpressionistUI::cb_user_edge_upload },
 		{ "&Load Another Image...",	FL_ALT + 'a', (Fl_Callback*)ImpressionistUI::cb_user_gradient_upload },
 		{ "&Quit",			FL_ALT + 'q', (Fl_Callback*)ImpressionistUI::cb_exit },
@@ -1018,8 +1023,6 @@ ImpressionistUI::ImpressionistUI() {
 		m_BlueSlider->value(m_dBlue);
 		m_BlueSlider->align(FL_ALIGN_RIGHT);
 		m_BlueSlider->callback(cb_blueSlides);
-
-
 	m_RGBSettingDialog->end();
 		
 	m_DissolveDialog = new Fl_Window(430, 325, "Dissolve Dialog");
@@ -1068,9 +1071,14 @@ ImpressionistUI::ImpressionistUI() {
 		m_kernelApplyButton->callback(cb_kernel_apply);
 	m_ConvDialog->end();
 
-	m_BrushRGBDialog=new Fl_Window(430, 325, "Brush RGB Setting Dialog");
-	m_BrushColorChooser = new Fl_Color_Chooser(20, 20, 300,250, "Color Chooser");
-	m_BrushColorChooser->user_data((void*)(this));
-	m_BrushColorChooser->rgb(m_nBrushColorR, m_nBrushColorG, m_nBrushColorB);
-	m_BrushColorChooser->callback(cb_brushRGBchooser);
+	m_BrushRGBDialog = new Fl_Window(430, 325, "Brush RGB Setting Dialog");
+		m_BrushColorChooser = new Fl_Color_Chooser(20, 20, 300,250, "Color Chooser");
+		m_BrushColorChooser->user_data((void*)(this));
+		m_BrushColorChooser->rgb(m_nBrushColorR, m_nBrushColorG, m_nBrushColorB);
+		m_BrushColorChooser->callback(cb_brushRGBchooser);
+	m_BrushRGBDialog->end();
+
+	m_PaintlyDialog = new Fl_Window(400, 325, "Paintly Dialog");
+
+	m_PaintlyDialog->end();
 }
