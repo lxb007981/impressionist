@@ -39,6 +39,7 @@ ImpressionistDoc::ImpressionistDoc()
 	m_ucGradientImg		= nullptr;
 	m_ucEdgeImg			= nullptr;
 	m_ucAlphaImg		= nullptr;
+	m_ucAlphaAlpha		= nullptr;
 	m_ucDisplayMap		= nullptr;
 	m_ucPaintingCopy	= nullptr;	//for rgb adjustment
 	m_ucMuralImg		= nullptr;
@@ -228,6 +229,7 @@ int ImpressionistDoc::loadImage(char *iname)
 	DESTROY(m_ucEdgeImg);
 	DESTROY(m_ucMuralImg);
 	DESTROY(m_ucAlphaImg);
+	DESTROY(m_ucAlphaAlpha);
 	DESTROY(m_ucPaintingCopy);
 
 	m_ucBitmap		= data;
@@ -271,27 +273,17 @@ int ImpressionistDoc::loadMuralImage(char* iname)
 		fl_alert("Dimension not match !");
 		return 0;
 	}
-	if (m_ucBitmap) 
-	{
-		delete[]m_ucBitmap;
-	}
-	if (m_ucMuralImg)
-	{
-		delete[]m_ucMuralImg;
-	}
+	DESTROY(m_ucBitmap);
+	DESTROY(m_ucMuralImg);
 	m_ucBitmap = data;
 	m_ucDisplayMap = data;
 	m_ucMuralImg = data;
-	
 	m_pUI->m_origView->refresh();
-	
-	
-
 	return 1;
-
 }
 int ImpressionistDoc::loadDissolveImage(char* iname)
 {
+	DESTROY(m_ucDissolvedImg);
 	if ((m_ucDissolvedImg = readBMP(iname, m_nDissolveWidth, m_nDissolveHeight)) == NULL)
 	{
 		fl_alert("Can't load bitmap file");
@@ -305,6 +297,7 @@ void ImpressionistDoc::updatePaintingCopy()
 
 int ImpressionistDoc::loadEdgeImage(char* iname)
 {
+	DESTROY(m_ucEdgeImg);
 	int width, height;
 	if ((m_ucEdgeImg = readBMP(iname, width, height)) == NULL)
 	{
@@ -320,6 +313,7 @@ int ImpressionistDoc::loadEdgeImage(char* iname)
 
 int ImpressionistDoc::loadGradientImage(char* iname)
 {
+	DESTROY(m_ucGradientImg);
 	int width, height;
 	if ((m_ucGradientImg = readBMP(iname, width, height)) == NULL)
 	{
@@ -339,6 +333,20 @@ int ImpressionistDoc::loadAlphaImg(char* iname)
 		fl_alert("Can't load bitmap file");
 		return 0;
 	}
+	DESTROY(m_ucAlphaAlpha);
+	m_ucAlphaAlpha = new unsigned char[m_nAlphaWidth * m_nAlphaHeight];
+	for (int i = 0; i < m_nAlphaWidth; ++i)
+	{
+		for (int j = 0; j < m_nAlphaHeight; ++j)
+		{
+			GLubyte* p = GetAlphaPixel(i, j);
+			double alpha = (p[0] + p[1] + p[2]) / 50;
+			unsigned char alphaChar = (unsigned char)alpha;
+			m_ucAlphaAlpha[j * m_nAlphaWidth + i] = alphaChar;
+		}
+
+	}
+	DESTROY(m_ucAlphaImg);
 }
 
 
@@ -497,6 +505,20 @@ GLubyte* ImpressionistDoc::GetAlphaPixel(int x, int y)
 		y = m_nAlphaHeight - 1;
 
 	return (GLubyte*)(m_ucAlphaImg + 3 * (y * m_nAlphaWidth + x));
+}
+
+GLubyte ImpressionistDoc::GetAlphaImgAlpha(int x, int y)
+{
+	if (x < 0)
+		x = 0;
+	else if (x >= m_nAlphaWidth)
+		x = m_nAlphaWidth - 1;
+
+	if (y < 0)
+		y = 0;
+	else if (y >= m_nAlphaHeight)
+		y = m_nAlphaHeight - 1;
+	return m_ucAlphaAlpha[y * m_nAlphaWidth + x];
 }
 
 GLubyte* ImpressionistDoc::GetEdgePixel(int x, int y)

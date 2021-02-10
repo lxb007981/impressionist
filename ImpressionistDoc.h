@@ -71,6 +71,7 @@ public:
 	unsigned char*	m_ucGradientImg;
 	unsigned char*	m_ucEdgeImg;
 	unsigned char*	m_ucAlphaImg;
+	unsigned char*  m_ucAlphaAlpha;
 	unsigned char*	m_ucPaintingCopy;
 	unsigned char*	m_ucMuralImg;
 
@@ -93,6 +94,7 @@ public:
 	GLubyte* GetDissolveImgPixel(int x, int y);
 	GLubyte* GetGradientImgPixel(int x, int y);
 	GLubyte* GetAlphaPixel(int x, int y);
+	GLubyte  GetAlphaImgAlpha(int x, int y);
 	GLubyte* GetEdgePixel(int x, int y);
 	GLubyte* GetPaintingCopyPixel(int x, int y);
 

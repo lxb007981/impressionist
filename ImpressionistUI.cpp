@@ -771,9 +771,9 @@ Fl_Menu_Item ImpressionistUI::menuitems[] = {
 		{ "&Colors",		FL_ALT + 'k', (Fl_Callback*)ImpressionistUI::cb_brushRGBsetting },
 		{ "&Paintly",		FL_ALT + 'p', (Fl_Callback*)ImpressionistUI::cb_paintlyDialog },
 		{ "&Load Edge Image...",	FL_ALT + 'e', (Fl_Callback*)ImpressionistUI::cb_user_edge_upload },
-		{ "&Load Mural Image",	FL_ALT + 'm', (Fl_Callback*)ImpressionistUI::cb_load_mural_image },
+		{ "&Load Mural Image",		FL_ALT + 'm', (Fl_Callback*)ImpressionistUI::cb_load_mural_image },
 		{ "&Load Another Image...",	FL_ALT + 'a', (Fl_Callback*)ImpressionistUI::cb_user_gradient_upload },
-		{ "&Quit",			FL_ALT + 'q', (Fl_Callback*)ImpressionistUI::cb_exit },
+		{ "&Quit",					FL_ALT + 'q', (Fl_Callback*)ImpressionistUI::cb_exit },
 	{ 0 },
 	{ "&Display",		0, 0, 0, FL_SUBMENU },
 		{ "&Original Image",			FL_SHIFT + 'o', (Fl_Callback*)ImpressionistUI::cb_switchImage, (void *)DISPLAY_ORIGINAL },
@@ -862,7 +862,7 @@ ImpressionistUI::ImpressionistUI() {
 	m_nBrushColorR = 1.00;
 	m_nBrushColorG = 1.00;
 	m_nBrushColorB = 1.00;
-	m_bRandAutoPaintSize = false;
+	m_bRandAutoPaintSize = true;
 	m_nAutoPaintSpace = 1;
 	m_bNormalizedKernel = false;
 	m_nEdgeThreshold = 100;

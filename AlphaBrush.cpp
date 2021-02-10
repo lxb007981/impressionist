@@ -27,34 +27,42 @@ void AlphaBrush::BrushMove(const Point source, const Point target)
 {
 	ImpressionistDoc* pDoc = GetDocument();
 	if (pDoc == NULL) {
-		printf("AlphaBrush::BrushMove  document is NULL\n");
+		printf("PointBrush::BrushMove  document is NULL\n");
 		return;
 	}
-	if (pDoc->m_ucAlphaImg == nullptr) {
+
+	if (pDoc->m_ucAlphaAlpha == nullptr) {
 		fl_alert("You have not uploaded alpha image!");
 		return;
 	}
-	glBegin(GL_POINTS);
-	glPointSize(1);
-	int baseX = target.x - (pDoc->m_nAlphaWidth / 2);
-	int baseY = target.y -( pDoc->m_nAlphaHeight / 2);
-	float	OriginAlpha= pDoc->m_pUI->getAlpha();
-
-	for (int i = 0; i < pDoc->m_nAlphaWidth; ++i)
+	GLubyte color[4];
+	memcpy(color, pDoc->GetOriginalPixel(source), 3);
+	double chosen_R = pDoc->m_pUI->getBrushR();
+	double chosen_G = pDoc->m_pUI->getBrushG();
+	double chosen_B = pDoc->m_pUI->getBrushB();
+	color[0] = (int)(color[0] * chosen_R);
+	color[1] = (int)(color[1] * chosen_G);
+	color[2] = (int)(color[2] * chosen_B);
+	int alphaWidth = pDoc->m_nAlphaWidth;
+	int alphaHeight = pDoc->m_nAlphaHeight;
+	unsigned char alpha;
+	int baseX = target.x - alphaWidth / 2;
+	int baseY = target.y - alphaHeight / 2;
+	double OriginAlpha = pDoc->m_pUI->getAlpha();
+	for (int i = 0; i < alphaWidth; ++i)
 	{
-		for (int j = 0; j < pDoc->m_nAlphaHeight; ++j)
+		for (int j = 0; j < alphaHeight; ++j)
 		{
-			
-			GLubyte* p = new GLubyte[4];
-			memcpy(p, pDoc->GetAlphaPixel(i, j), 3);
-			double alpha = (p[0] + p[1] + p[2]) / 765.0f;
-			pDoc->m_pUI->setAlpha(alpha);
-			SetColor(source);
+			alpha = pDoc->GetAlphaImgAlpha(i, j);
+			color[3] = (int)alpha;
+			glBegin(GL_POINTS);
+			glPointSize(1);
+			glColor4ubv(color);
 			glVertex2d(baseX + i, baseY + j);
+			glEnd();
 		}
 	}
 	pDoc->m_pUI->setAlpha(OriginAlpha);
-	glEnd();
 }
 
 void AlphaBrush::BrushEnd(const Point source, const Point target)
