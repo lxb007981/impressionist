@@ -41,7 +41,7 @@ ImpressionistDoc::ImpressionistDoc()
 	m_ucAlphaImg		= nullptr;
 	m_ucDisplayMap		= nullptr;
 	m_ucPaintingCopy	= nullptr;	//for rgb adjustment
-
+	m_ucMuralImg		= nullptr;
 
 	// create one instance of each brush
 	ImpBrush::c_nBrushCount	= NUM_BRUSH_TYPE;
@@ -207,7 +207,7 @@ int ImpressionistDoc::loadImage(char *iname)
 	int				width, 
 					height;
 
-	if ( (data=readBMP(iname, width, height))==NULL ) 
+	if ((data = readBMP(iname, width, height)) == NULL)
 	{
 		fl_alert("Can't load bitmap file");
 		return 0;
@@ -226,6 +226,7 @@ int ImpressionistDoc::loadImage(char *iname)
 	DESTROY(m_ucDissolvedImg);
 	DESTROY(m_ucGradientImg);
 	DESTROY(m_ucEdgeImg);
+	DESTROY(m_ucMuralImg);
 	DESTROY(m_ucAlphaImg);
 	DESTROY(m_ucPaintingCopy);
 
@@ -256,7 +257,39 @@ int ImpressionistDoc::loadImage(char *iname)
 	detectEdge(100);
 	return 1;
 }
+int ImpressionistDoc::loadMuralImage(char* iname)
+{	
+	int MuralWidth, MuralHeight;
+	unsigned char* data;
+	if((data= readBMP(iname,MuralWidth, MuralHeight)) == NULL)
+	{
+		fl_alert("Can't load bitmap file");
+		return 0;
+	}
+	if (MuralWidth != m_nPaintWidth || MuralHeight != m_nPaintHeight)
+	{
+		fl_alert("Dimension not match !");
+		return 0;
+	}
+	if (m_ucBitmap) 
+	{
+		delete[]m_ucBitmap;
+	}
+	if (m_ucMuralImg)
+	{
+		delete[]m_ucMuralImg;
+	}
+	m_ucBitmap = data;
+	m_ucDisplayMap = data;
+	m_ucMuralImg = data;
+	
+	m_pUI->m_origView->refresh();
+	
+	
 
+	return 1;
+
+}
 int ImpressionistDoc::loadDissolveImage(char* iname)
 {
 	if ((m_ucDissolvedImg = readBMP(iname, m_nDissolveWidth, m_nDissolveHeight)) == NULL)

@@ -23,6 +23,7 @@ public:
 	int		loadImage(char *iname);			// called by the UI to load image
 	int		loadDissolveImage(char* iname);
 	int		loadEdgeImage(char* iname);
+	int		loadMuralImage(char* iname);
 	int		loadGradientImage(char* iname);
 	int		loadAlphaImg(char* iname);
 	int		saveImage(char *iname);			// called by the UI to save image
@@ -71,6 +72,7 @@ public:
 	unsigned char*	m_ucEdgeImg;
 	unsigned char*	m_ucAlphaImg;
 	unsigned char*	m_ucPaintingCopy;
+	unsigned char*	m_ucMuralImg;
 
 	// The current active brush.
 	ImpBrush*			m_pCurrentBrush;	

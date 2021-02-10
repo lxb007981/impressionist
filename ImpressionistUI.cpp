@@ -184,7 +184,16 @@ void ImpressionistUI::cb_load_image(Fl_Menu_* o, void* v)
 		pDoc->loadImage(newfile);
 	}
 }
+void ImpressionistUI::cb_load_mural_image(Fl_Menu_* o, void* v)
+{
+	ImpressionistDoc* pDoc = whoami(o)->getDocument();
 
+	char* newfile = fl_file_chooser("Open File?", "*.bmp", pDoc->getImageName());
+	if (newfile != NULL) {
+	
+		pDoc->loadMuralImage(newfile);
+	}
+}
 
 //------------------------------------------------------------------
 // Brings up a file chooser and then saves the painted image
@@ -762,6 +771,7 @@ Fl_Menu_Item ImpressionistUI::menuitems[] = {
 		{ "&Colors",		FL_ALT + 'k', (Fl_Callback*)ImpressionistUI::cb_brushRGBsetting },
 		{ "&Paintly",		FL_ALT + 'p', (Fl_Callback*)ImpressionistUI::cb_paintlyDialog },
 		{ "&Load Edge Image...",	FL_ALT + 'e', (Fl_Callback*)ImpressionistUI::cb_user_edge_upload },
+		{ "&Load Mural Image",	FL_ALT + 'm', (Fl_Callback*)ImpressionistUI::cb_load_mural_image },
 		{ "&Load Another Image...",	FL_ALT + 'a', (Fl_Callback*)ImpressionistUI::cb_user_gradient_upload },
 		{ "&Quit",			FL_ALT + 'q', (Fl_Callback*)ImpressionistUI::cb_exit },
 	{ 0 },

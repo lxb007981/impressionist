@@ -67,6 +67,7 @@ public:
 	Fl_Button*			m_Swap;
 	Fl_Button*			m_DissolveButton;
 	Fl_Button*			m_DissolveUploadButton;
+	Fl_Button*			m_MuralLoadButton;
 	Fl_Button*			m_VideoUploadButton;	
 	Fl_Button*			m_VideoPaintButton;
 	Fl_Check_Button*	m_NormalizedKernelCehckButton;
@@ -141,6 +142,7 @@ private:
 	// All callbacks here.  Callbacks are declared 
 	// static
 	static void	cb_load_image(Fl_Menu_* o, void* v);
+	static void	cb_load_mural_image(Fl_Menu_* o, void* v);
 	static void	cb_save_image(Fl_Menu_* o, void* v);
 	static void	cb_brushes(Fl_Menu_* o, void* v);
 	static void	cb_clear_canvas(Fl_Menu_* o, void* v);
