@@ -32,7 +32,7 @@ void CircleBrush::BrushMove(const Point source, const Point target)
 	ImpressionistDoc* pDoc = GetDocument();
 	int size = pDoc->getSize();
 	if (pDoc == NULL) {
-		printf("PointBrush::BrushMove  document is NULL\n");
+		printf("CircleBrush::BrushMove  document is NULL\n");
 		return;
 	}
 	if (size > 1)
